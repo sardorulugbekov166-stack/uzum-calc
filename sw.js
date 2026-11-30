@@ -1,7 +1,7 @@
 // Offline cache: the page and the commission table work without internet after the first visit.
 // Change VERSION whenever files are updated so phones pick up the new version.
-const VERSION = "uzum-calc-v1";
-const FILES = ["./", "index.html", "cats.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
+const VERSION = "uzum-calc-v2";
+const FILES = ["./", "index.html", "cats.json", "manifest.webmanifest", "logo.svg", "favicon.png", "icon-192.png", "icon-512.png", "icon-180.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
