@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Анализ товаров Uzum — спрос, выручка и прибыль конкурентов | UzumCalc</title>
+<meta name="description" content="Бесплатный анализ товаров и ниш Uzum Market: выручка конкурентов, ценовые сегменты, конкуренция, ваша чистая прибыль и оценка ниши от 0 до 100. Uzum tovar tahlili.">
+<link rel="canonical" href="https://sardorulugbekov166-stack.github.io/uzum-calc/analiz.html">
+<meta name="theme-color" content="#0a0710">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UzumCalc">
+<meta property="og:title" content="Анализ товаров Uzum — UzumCalc">
+<meta property="og:description" content="Выручка конкурентов, конкуренция в нише и ваша прибыль — бесплатно.">
+<meta property="og:image" content="https://sardorulugbekov166-stack.github.io/uzum-calc/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: same UzumCalc identity — dark glass dashboard. Compact hero, then a two-pane workbench (add product | niche setup), KPI row, chart row, product table, verdicts. Single dark theme by design. */
+:root{
+  color-scheme:dark;
+  --bg:#0a0710; --panel:rgba(255,255,255,.035); --panel2:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --ink:#f4effb; --muted:#a59cb8; --dim:#6f6684;
+  --violet:#8b5cf6; --fuchsia:#d946ef; --pink:#f472b6;
+  --grad:linear-gradient(120deg,#8b5cf6 0%,#d946ef 50%,#f472b6 100%);
+  --plus:#5eead4; --minus:#fb7185; --warn:#fbbf24;
+  --f-display:"Unbounded","Onest",system-ui,sans-serif;
+  --f-body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:18px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f-body);overflow-x:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit}
+.gut{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:rgba(10,7,16,.8)}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);background:rgba(10,7,16,.62);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 17px var(--f-display);letter-spacing:-.01em}
+.brand img{width:32px;height:32px;filter:drop-shadow(0 4px 14px rgba(217,70,239,.45))}
+.links{display:flex;gap:4px;margin-left:12px}
+.links a{text-decoration:none;color:var(--muted);font-weight:500;font-size:14px;padding:7px 12px;border-radius:99px;transition:color .2s,background .2s}
+.links a:hover,.links a.on{color:var(--ink);background:var(--panel2)}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;font:600 14px var(--f-body);padding:11px 20px;cursor:pointer;text-decoration:none;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s;color:var(--ink)}
+.btn.pri{background:var(--grad);color:#fff;box-shadow:0 8px 30px -8px rgba(217,70,239,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.pri::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.btn.pri:hover{transform:translateY(-1px)}.btn.pri:hover::after{transform:translateX(120%)}
+.btn.ghost{background:var(--panel);border:1px solid var(--line2)}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn.danger{background:rgba(251,113,133,.12);color:var(--minus);border:1px solid rgba(251,113,133,.3)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+nav.top .mob-links{display:none}
+@media (max-width:760px){.links{display:none}nav.top .mob-links{display:flex;height:auto;gap:6px;padding:0 0 10px;overflow-x:auto}.mob-links a{white-space:nowrap;text-decoration:none;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 12px}.mob-links a.on{color:#fff;background:var(--grad);border-color:transparent}}
+
+/* hero */
+.hero{position:relative;text-align:center;padding-top:56px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(60% 60% at 50% 0%,rgba(139,92,246,.2),transparent 70%)}
+.pill{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:99px;padding:6px 14px 6px 6px;font-size:13px;color:var(--muted)}
+.pill b{background:var(--grad);color:#fff;font-weight:600;border-radius:99px;padding:3px 10px;font-size:12px}
+h1{font:800 clamp(30px,5.2vw,60px)/1.06 var(--f-display);letter-spacing:-.035em;margin:20px auto 0;max-width:18ch;text-wrap:balance}
+.lead{color:var(--muted);font-size:clamp(15px,1.7vw,17px);max-width:62ch;margin:16px auto 0;text-wrap:balance}
+.hero .rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{transform:translateY(16px)}to{transform:none}}
+.planet{position:relative;height:clamp(110px,15vw,170px);margin-top:28px;pointer-events:none}
+.planet .ball{position:absolute;left:50%;top:0;width:min(1600px,200vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#0a0710 93%,transparent 100%);
+  box-shadow:0 -2px 0 0 rgba(255,214,250,.85),0 -10px 40px 4px rgba(236,72,153,.7),0 -40px 140px 30px rgba(168,85,247,.5),inset 0 26px 60px -6px rgba(217,70,239,.5);animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 -2px 0 0 rgba(255,214,250,.9),0 -14px 54px 8px rgba(236,72,153,.8),0 -50px 170px 40px rgba(168,85,247,.55),inset 0 30px 70px -6px rgba(217,70,239,.55)}}
+
+/* app */
+#app{position:relative;margin-top:-70px;z-index:2}
+.shell{padding:14px;border-radius:26px;background:rgba(16,11,25,.78);border:1px solid var(--line2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 -20px 80px -30px rgba(217,70,239,.5),0 40px 80px -40px #000;display:grid;gap:14px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 6px 12px;border-bottom:1px solid var(--line)}
+.bar .dots{display:flex;gap:6px}.bar .dots i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.bar label{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.bar select{width:auto;min-width:200px;max-width:100%}
+.bar .sp{flex:1}
+.glass{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:var(--r);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.card{padding:18px;display:grid;gap:14px;min-width:0;align-content:start}
+.card h3{font:600 12px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0;display:flex;align-items:center;gap:8px}
+.card h3 i{width:6px;height:6px;border-radius:50%;background:var(--grad)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:500;color:#d8d0e8;min-width:0}
+label.f small,.small{font-weight:400;color:var(--dim);font-size:12.5px}
+input,select,textarea{width:100%;font:500 15px var(--f-body);color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:120px;resize:vertical;font-size:13px;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(217,70,239,.6);box-shadow:0 0 0 4px rgba(217,70,239,.15)}
+input[type=number]{font-family:var(--f-num);font-size:14px}
+select option{background:#1a1226}
+.hint{font-size:12.5px;color:var(--dim);margin:0}
+.found{display:flex;flex-wrap:wrap;gap:6px}
+.found span{font-size:12px;border-radius:99px;padding:3px 10px;border:1px solid var(--line)}
+.found span.y{background:rgba(94,234,212,.1);border-color:rgba(94,234,212,.3);color:var(--plus)}
+.found span.n{color:var(--dim)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#d946ef}
+.catbox{position:relative}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:#150e21;border:1px solid var(--line2);border-radius:14px;max-height:300px;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.results button{display:grid;gap:2px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:9px 12px;cursor:pointer;font:500 14px var(--f-body)}
+.results button:hover,.results button.act{background:rgba(217,70,239,.12)}
+.results .p{font-size:11.5px;color:var(--dim)}
+.results .r{font-family:var(--f-num);font-size:12px;color:#f0abfc;font-weight:700}
+.chosen{background:linear-gradient(120deg,rgba(139,92,246,.14),rgba(244,114,182,.1));border:1px solid rgba(217,70,239,.25);border-radius:12px;padding:9px 12px;font-size:13px;display:grid;gap:2px}
+.chosen .path{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.msg{font-size:13px;font-weight:500;color:var(--plus)}
+.msg.err{color:var(--minus)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.3fr);gap:10px}
+@media (max-width:1050px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:14px;min-width:0;display:grid;gap:4px;align-content:start}
+.kpi span{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.kpi b{font:700 clamp(17px,2.2vw,22px) var(--f-num);overflow-wrap:anywhere;letter-spacing:-.02em}
+.kpi small{font-size:12px;color:var(--muted)}
+.score{display:flex;align-items:center;gap:14px;padding:14px;border-color:rgba(217,70,239,.35);background:radial-gradient(120% 140% at 100% 0%,rgba(217,70,239,.25),transparent 55%),radial-gradient(100% 120% at 0% 100%,rgba(139,92,246,.22),transparent 60%),rgba(0,0,0,.3)}
+@media (max-width:1050px){.score{grid-column:1/-1}}
+.ring{width:86px;height:86px;flex:none}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:rgba(255,255,255,.08)}
+.ring .fg{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
+.ring text{font:800 22px var(--f-display);fill:var(--ink)}
+.score .v{display:grid;gap:3px}
+.score .v b{font:700 17px var(--f-display)}
+.score .v small{color:var(--muted);font-size:12.5px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;letter-spacing:.02em}
+.tag.g{background:rgba(94,234,212,.12);color:var(--plus)}.tag.m{background:rgba(251,191,36,.12);color:var(--warn)}.tag.b{background:rgba(251,113,133,.12);color:var(--minus)}
+
+/* charts */
+.charts{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:1050px){.charts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.charts>:first-child{grid-column:1/-1}}
+@media (max-width:640px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chart svg{width:100%;height:auto;display:block}
+.chart .ax{stroke:rgba(255,255,255,.08)}
+.chart text{font:500 10.5px var(--f-body);fill:var(--muted)}
+.chart text.num{font:600 10.5px var(--f-num);fill:var(--ink)}
+.chart .lbl{fill:#d8d0e8}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:26px 8px}
+
+/* table */
+.tbl{overflow-x:auto;min-width:0;max-width:100%}
+.shell>*,.card>*,.two>*{min-width:0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:820px}
+th{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th.s::after{content:" ↓";color:var(--pink)}th.s.up::after{content:" ↑"}
+td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--f-num);font-size:13px;white-space:nowrap}
+td.nm{font-family:var(--f-body);font-size:14px;white-space:normal;min-width:200px}
+td.nm small{display:block;color:var(--dim);font-size:12px}
+tr.mine td{background:rgba(217,70,239,.08)}
+tr.mine td.nm::before{content:"Мой";display:inline-block;margin-right:6px;font:700 10px var(--f-body);background:var(--grad);color:#fff;border-radius:99px;padding:2px 7px;vertical-align:1px}
+.p{color:var(--plus)}.n{color:var(--minus)}
+.ib{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:9px;width:30px;height:30px;cursor:pointer;font-size:14px}
+.ib:hover{color:var(--ink);border-color:var(--line2)}
+.ib.x:hover{color:var(--minus)}
+.bar2{height:6px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:5px}
+.bar2 i{display:block;height:100%;background:var(--grad);border-radius:9px}
+
+/* verdicts */
+.ver{display:grid;gap:10px}
+.ver div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:14px}
+.ver div i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+.ver .g i{background:rgba(94,234,212,.14);color:var(--plus)}.ver .m i{background:rgba(251,191,36,.14);color:var(--warn)}.ver .b i{background:rgba(251,113,133,.14);color:var(--minus)}.ver .i i{background:rgba(217,70,239,.16);color:#f0abfc}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:8px}
+@media (max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{padding:20px;display:grid;gap:8px;align-content:start}
+.step .no{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font:700 15px var(--f-display);color:#fff;box-shadow:0 8px 24px -8px rgba(217,70,239,.8)}
+.step h4{margin:4px 0 0;font:700 17px var(--f-display)}
+.step p{margin:0;color:var(--muted);font-size:14px}
+section.sec{padding-block:64px 0}
+.eyebrow{display:inline-block;font:600 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
+h2{font:700 clamp(24px,3.6vw,40px)/1.1 var(--f-display);letter-spacing:-.03em;margin:10px 0 0;text-wrap:balance}
+.sec-h{text-align:center;max-width:720px;margin:0 auto 30px}
+.sec-h p{color:var(--muted);margin:12px auto 0;max-width:62ch}
+footer{margin-top:80px;border-top:1px solid var(--line);padding-block:28px 34px;color:var(--dim);font-size:13px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--muted)}
+/* quick link analysis */
+.quick{border-color:rgba(217,70,239,.3);background:radial-gradient(90% 120% at 100% 0%,rgba(217,70,239,.12),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02))}
+.qsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:1000px){.qsteps{grid-template-columns:minmax(0,1fr)}}
+.qs{display:flex;gap:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0;transition:border-color .3s}
+.qs.done{border-color:rgba(94,234,212,.35)}
+.qn{flex:none;width:30px;height:30px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font:700 14px var(--f-display);color:#fff}
+.qs.done .qn{background:rgba(94,234,212,.18);color:var(--plus)}
+.qb{display:grid;gap:10px;min-width:0;flex:1;align-content:start}
+.qb b{font:600 15px var(--f-body)}
+.qrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qrow input{flex:1;min-width:160px}
+.qs textarea{min-height:84px}
+a.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding:20px;border-radius:20px;border:1px solid var(--line2);margin-top:4px}
+@media (max-width:640px){.verdict{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}}
+.verdict.g{background:radial-gradient(120% 140% at 0% 0%,rgba(94,234,212,.18),transparent 60%),rgba(0,0,0,.3);border-color:rgba(94,234,212,.4)}
+.verdict.m{background:radial-gradient(120% 140% at 0% 0%,rgba(251,191,36,.16),transparent 60%),rgba(0,0,0,.3);border-color:rgba(251,191,36,.4)}
+.verdict.b{background:radial-gradient(120% 140% at 0% 0%,rgba(251,113,133,.18),transparent 60%),rgba(0,0,0,.3);border-color:rgba(251,113,133,.4)}
+.verdict .big{font:800 clamp(24px,4vw,36px)/1.1 var(--f-display);letter-spacing:-.02em;margin:4px 0}
+.verdict.g .big{color:var(--plus)}.verdict.m .big{color:var(--warn)}.verdict.b .big{color:var(--minus)}
+.verdict .pname{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:760px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vgrid div{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:10px}
+.vgrid span{display:block;font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.vgrid b{font:700 16px var(--f-num)}
+.vgrid small{display:block;color:var(--muted);font-size:12px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;background:#1b1229;border:1px solid var(--line2);border-radius:99px;padding:10px 18px;font-size:14px;z-index:80;transition:all .3s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.anim .rv{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.anim .rv.in{opacity:1;transform:none}
+.grow{transform-origin:left;animation:gw .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes gw{from{transform:scaleX(.02)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.anim .rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".5" stop-color="#d946ef"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs></svg>
+
+<nav class="top gut" aria-label="Меню">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="logo.svg" alt="" width="32" height="32">UzumCalc</a>
+    <div class="links">
+      <a href="index.html#calc">Калькулятор прибыли</a>
+      <a href="analiz.html" class="on" aria-current="page">Анализ товаров</a>
+      <a href="#how">Как работает</a>
+    </div>
+    <div class="nav-r"><a class="btn pri sm" href="#add">Добавить товар →</a></div>
+  </div>
+  <div class="wrap mob-links"><a href="index.html#calc">Калькулятор</a><a href="analiz.html" class="on">Анализ товаров</a><a href="#how">Как работает</a></div>
+</nav>
+
+<header class="hero gut">
+  <div class="wrap">
+    <div class="pill rise"><b>Новое</b><span>Анализ товаров и ниш Uzum</span></div>
+    <h1 class="rise" style="animation-delay:.08s">Анализ товаров Uzum: <span class="gtext">спрос, выручка и прибыль</span> конкурентов</h1>
+    <p class="lead rise" style="animation-delay:.18s">Вставьте ссылку на товар — UzumCalc откроет похожие товары на Uzum, разберёт конкурентов из скопированной страницы поиска и скажет, хороший это товар или нет: спрос, цена, рейтинг, ваша прибыль и оценка от 0 до 100.</p>
+  </div>
+  <div class="planet" aria-hidden="true"><div class="ball"></div></div>
+</header>
+
+<main>
+<section id="app" class="gut" aria-label="Анализатор">
+  <div class="wrap">
+    <div class="shell">
+      <div class="bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <label for="niche">Ниша</label>
+        <select id="niche"></select>
+        <button type="button" class="btn ghost sm" id="newNiche">+ Новая ниша</button>
+        <button type="button" class="btn ghost sm" id="renNiche">Переименовать</button>
+        <span class="sp"></span>
+        <button type="button" class="btn ghost sm" id="csv">Скачать CSV</button>
+        <button type="button" class="btn danger sm" id="delNiche">Удалить нишу</button>
+      </div>
+      <div id="confirmBox" class="confirm" hidden></div>
+
+      <div class="glass card quick" id="quick">
+        <h3><i></i>Анализ по ссылке — хороший товар или нет</h3>
+        <ol class="qsteps">
+          <li class="qs" id="qs1">
+            <span class="qn">1</span>
+            <div class="qb">
+              <b>Ссылка на товар Uzum</b>
+              <div class="qrow"><input id="qUrl" type="url" inputmode="url" placeholder="https://uzum.uz/ru/product/..."><a class="btn ghost sm" id="qOpen" href="#" target="_blank" rel="noopener" aria-disabled="true">Открыть товар ↗</a></div>
+              <label class="f"><span>Откройте товар, нажмите Ctrl + A → Ctrl + C и вставьте сюда</span><textarea id="qProd" placeholder="Текст страницы товара"></textarea></label>
+              <div class="qrow"><button type="button" class="btn pri sm" id="qProdBtn">Разобрать товар</button><span class="found" id="qProdFound"></span></div>
+            </div>
+          </li>
+          <li class="qs" id="qs2">
+            <span class="qn">2</span>
+            <div class="qb">
+              <b>Конкуренты из поиска Uzum</b>
+              <label class="f"><span>Поисковый запрос <em class="small">(подставится из названия, можно поправить)</em></span><div class="qrow"><input id="qQuery" placeholder="например: беспроводной пылесос"><a class="btn ghost sm" id="qSearch" href="#" target="_blank" rel="noopener" aria-disabled="true">Найти похожие на Uzum ↗</a></div></label>
+              <label class="f"><span>На странице поиска прокрутите вниз, чтобы подгрузилось 20–40 товаров, затем Ctrl + A → Ctrl + C и вставьте сюда</span><textarea id="qSerp" placeholder="Текст страницы поиска Uzum"></textarea></label>
+              <div class="qrow"><button type="button" class="btn pri sm" id="qSerpBtn">Разобрать конкурентов</button><span class="msg" id="qSerpMsg" aria-live="polite"></span></div>
+            </div>
+          </li>
+          <li class="qs" id="qs3">
+            <span class="qn">3</span>
+            <div class="qb">
+              <b>Ваша закупка <em class="small">(необязательно, для прибыли)</em></b>
+              <div class="qrow"><input id="qBuy" type="number" min="0" step="1000" inputmode="numeric" placeholder="сум за шт."><button type="button" class="btn pri" id="qGo">Анализировать →</button></div>
+            </div>
+          </li>
+        </ol>
+        <div id="qResult" hidden></div>
+      </div>
+
+      <div class="two">
+        <div class="glass card" id="add">
+          <h3><i></i>Добавить товар конкурента</h3>
+          <label class="f"><span>1. Вставьте текст страницы товара Uzum</span>
+            <textarea id="paste" placeholder="Откройте товар на uzum.uz → Ctrl + A → Ctrl + C → вставьте сюда (Ctrl + V)"></textarea>
+            <small>На телефоне: «Выделить всё» → «Копировать». Можно вставить только часть с названием, ценой, отзывами и «купили N раз».</small>
+          </label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn pri sm" id="parse">Разобрать текст</button>
+            <div class="found" id="found"></div>
+          </div>
+          <div class="row">
+            <label class="f" style="grid-column:1/-1"><span>2. Название</span><input id="pName" placeholder="Например: Беспроводной пылесос X10"></label>
+            <label class="f"><span>Цена, сум</span><input id="pPrice" type="number" min="0" step="1000" inputmode="numeric"></label>
+            <label class="f"><span>Заказов («купили N раз»)</span><input id="pOrders" type="number" min="0" inputmode="numeric"></label>
+            <label class="f"><span>Отзывов</span><input id="pReviews" type="number" min="0" inputmode="numeric"></label>
+            <label class="f"><span>Рейтинг</span><input id="pRating" type="number" min="0" max="5" step="0.1" inputmode="decimal"></label>
+            <label class="f"><span>Продавец</span><input id="pSeller"></label>
+            <label class="f"><span>Дней на Uzum <em class="small">(если знаете)</em></span><input id="pDays" type="number" min="1" inputmode="numeric"></label>
+            <label class="f" style="grid-column:1/-1"><span>Ссылка на товар <em class="small">(необязательно)</em></span><input id="pUrl" type="url" placeholder="https://uzum.uz/ru/product/..."></label>
+          </div>
+          <label class="chk"><input type="checkbox" id="pMine"> Это мой товар</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn pri" id="addBtn">Добавить в анализ</button>
+            <button type="button" class="btn ghost sm" id="clearBtn">Очистить</button>
+            <span class="msg" id="addMsg" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="glass card">
+          <h3><i></i>Ваш товар в этой нише</h3>
+          <p class="hint">Нужно для расчёта вашей прибыли при ценах конкурентов. Комиссия подставляется из официальной таблицы Uzum.</p>
+          <div style="display:grid;gap:6px;font-size:13px;font-weight:500;color:#d8d0e8">
+            <label for="catq">Категория Uzum</label>
+            <div class="catbox">
+              <input id="catq" type="search" placeholder="например: пылесосы" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+              <div class="results" id="results" role="listbox" hidden></div>
+            </div>
+            <div class="chosen" id="chosen"><span class="small">Загружаю таблицу комиссий…</span></div>
+          </div>
+          <div class="row">
+            <label class="f"><span>Ваша закупка, сум/шт.</span><input id="sBuy" type="number" min="0" step="1000" inputmode="numeric"></label>
+            <label class="f"><span>Комиссия, %</span><input id="sComm" type="number" min="0" step="0.1" inputmode="decimal"></label>
+            <label class="f"><span>Налог, %</span><input id="sTax" type="number" min="0" step="0.1" value="4" inputmode="decimal"></label>
+          </div>
+          <div class="row">
+            <label class="f"><span>Длина, мм</span><input id="sL" type="number" min="0" inputmode="numeric"></label>
+            <label class="f"><span>Ширина, мм</span><input id="sW" type="number" min="0" inputmode="numeric"></label>
+            <label class="f"><span>Высота, мм</span><input id="sH" type="number" min="0" inputmode="numeric"></label>
+          </div>
+          <p class="hint" id="sInfo"></p>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="charts">
+        <div class="glass card chart"><h3><i></i>Заказы по товарам</h3><div id="chOrders"></div></div>
+        <div class="glass card chart"><h3><i></i>Ценовые сегменты</h3><div id="chSeg"></div></div>
+        <div class="glass card chart"><h3><i></i>Цена и спрос</h3><div id="chScatter"></div></div>
+      </div>
+
+      <div class="glass card">
+        <h3><i></i>Товары в нише</h3>
+        <div class="tbl"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+      </div>
+
+      <div class="glass card">
+        <h3><i></i>Выводы по нише</h3>
+        <div class="ver" id="verdicts"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec gut" id="how">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="eyebrow">Как работает</span>
+      <h2>Три шага до решения, заходить в нишу или нет</h2>
+      <p>UzumCalc не собирает данные с Uzum сам — вы копируете страницы, которые и так видите как покупатель. Поэтому всё бесплатно и без ограничений.</p>
+    </div>
+    <div class="steps">
+      <div class="glass step rv"><span class="no">1</span><h4>Соберите 5–20 конкурентов</h4><p>Найдите на Uzum товары своей ниши. На каждом нажмите Ctrl + A, Ctrl + C и вставьте сюда. Цена, заказы, отзывы и рейтинг разберутся сами.</p></div>
+      <div class="glass step rv"><span class="no">2</span><h4>Укажите свой товар</h4><p>Категория, закупка и размеры коробки — и UzumCalc покажет вашу чистую прибыль при ценах каждого конкурента.</p></div>
+      <div class="glass step rv"><span class="no">3</span><h4>Смотрите выводы</h4><p>Выручка ниши, свободные ценовые сегменты, насколько рынок занят лидерами и итоговая оценка ниши от 0 до 100.</p></div>
+    </div>
+    <div class="glass card rv" style="margin-top:14px">
+      <h3><i></i>Важно про точность</h3>
+      <p class="hint" style="font-size:14px;color:var(--muted)">«Купили N раз» на Uzum — это все заказы за всё время, и Uzum часто округляет («более 1 000»). Поэтому выручка — это оценка, а не точные продажи. Если знаете, сколько дней товар продаётся, впишите — тогда UzumCalc посчитает продажи в месяц. Данные хранятся только в вашем браузере.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="gut">
+  <div class="wrap">
+    <div><a class="brand" href="index.html" style="font-size:15px"><img src="logo.svg" alt="" width="26" height="26" style="width:26px;height:26px">UzumCalc</a>
+      <p style="margin:10px 0 0;max-width:46ch">Независимый инструмент для продавцов. Не является официальным сервисом Uzum Market.</p></div>
+    <div><a href="index.html#calc">Калькулятор прибыли</a> · <a href="analiz.html">Анализ товаров</a></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>isFinite(n)?Math.round(n).toLocaleString("ru-RU").replace(/[  ,]/g," "):"—";
+const short=n=>{if(!isFinite(n))return"—";const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(1).replace(".",",")+" млрд":a>=1e6?(n/1e6).toFixed(1).replace(".",",")+" млн":a>=1e4?Math.round(n/1e3)+" тыс":fmt(n)};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9ʻ'ўқғҳ ]+/gi," ").trim();
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)};
+const median=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- storage ---------- */
+const KEY="uzcalc-niches-v1";
+const EXAMPLE={id:"ex",name:"Пример: пылесосы (вымышленные цифры)",example:true,
+  setup:{catId:12894,buy:800000,comm:12.5,tax:4,L:400,W:300,H:300},
+  items:[
+    {id:"e1",name:"Беспроводной пылесос (пример А)",price:1190000,orders:2100,reviews:640,rating:4.8,seller:"Пример-магазин 1",days:300},
+    {id:"e2",name:"Вертикальный пылесос (пример Б)",price:899000,orders:3400,reviews:910,rating:4.7,seller:"Пример-магазин 2",days:420},
+    {id:"e3",name:"Пылесос с контейнером (пример В)",price:1450000,orders:760,reviews:180,rating:4.6,seller:"Пример-магазин 3",days:250},
+    {id:"e4",name:"Робот-пылесос (пример Г)",price:2390000,orders:540,reviews:150,rating:4.5,seller:"Пример-магазин 1",days:200},
+    {id:"e5",name:"Ручной пылесос (пример Д)",price:459000,orders:5200,reviews:1300,rating:4.4,seller:"Пример-магазин 4",days:500},
+    {id:"e6",name:"Мой пылесос (пример)",price:1200000,orders:120,reviews:30,rating:4.9,seller:"Мой магазин",days:60,mine:true}
+  ]};
+let db={cur:"ex",niches:[EXAMPLE]};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.niches)&&s.niches.length)db=s}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+const niche=()=>db.niches.find(n=>n.id===db.cur)||db.niches[0];
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* ---------- categories ---------- */
+let CATS=[],BYID=new Map();
+async function loadCats(){
+  try{
+    if(location.protocol==="file:"&&!window.UZUM_CATS)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="cats.js";s.onload=ok;s.onerror=no;document.head.append(s)});
+    const d=window.UZUM_CATS||await (await fetch("cats.json")).json();
+    CATS=d.rows.map(([id,p,rate,disc,sp])=>{const path=p.map(i=>d.names[i]);const r=Array.isArray(rate)?rate:[rate,rate,rate];
+      return {id,path,leaf:path[path.length-1],rates:r,nleaf:norm(path[path.length-1]),npath:norm(path.join(" "))}});
+    CATS.forEach(c=>BYID.set(c.id,c));
+  }catch(e){}
+  renderSetup();render();
+}
+function stem(w){return w.length>5?w.slice(0,w.length-2):w.length>4?w.slice(0,-1):w}
+function searchCats(q,limit=25){const nq=norm(q);if(!nq)return[];const toks=nq.split(/\s+/).map(stem);const out=[];
+  for(const c of CATS){let s=0,ok=true;for(const t of toks){if(c.nleaf.includes(t))s+=4;else if(c.npath.includes(t))s+=1;else{ok=false;break}}
+    if(!ok)continue;if(c.nleaf===nq)s+=20;else if(c.nleaf.startsWith(nq))s+=6;s-=c.path.length*.2;out.push([s,c])}
+  out.sort((a,b)=>b[0]-a[0]);return out.slice(0,limit).map(x=>x[1])}
+const rateTxt=r=>r==null?"—":(r+"%").replace(".",",");
+
+/* ---------- paste parser ---------- */
+function toNum(s){return +String(s).replace(/[\s  ]/g,"").replace(",",".")}
+function parsePage(txt){
+  const out={},lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const t=lines.join("\n");
+  // orders
+  let m=t.match(/(?:купили|сотиб\s*олишди|xarid\s*qilishdi)\s*(?:более\s*)?([\d\s ]+)\s*(?:раз|marta)/i)
+     ||t.match(/(?:более\s*|ko'?proq\s*)?([\d][\d\s ]*)\s*(?:\+\s*)?(?:заказ|покуп|buyurtma|xarid)/i);
+  if(m)out.orders=toNum(m[1]);
+  // reviews
+  m=t.match(/([\d][\d\s ]*)\s*(?:отзыв|оцен|sharh|baho)/i);if(m)out.reviews=toNum(m[1]);
+  // rating
+  m=t.match(/(?:^|[\s(])([1-5][.,]\d{1,2})(?=\s|\(|$|\s*[★⭐])/m);if(m)out.rating=toNum(m[1]);
+  // price: amounts with сум, excluding installment lines
+  const prices=[];
+  for(const l of lines){if(/мес|oyiga|oy\b|рассроч|muddatli|в месяц|×|x\s*\d+\s*мес/i.test(l))continue;
+    for(const mm of l.matchAll(/(\d[\d\s  ]{2,})\s*(?:сум|so['ʻ’]?m|сўм|uzs)/gi)){const v=toNum(mm[1]);if(v>=1000&&v<1e10)prices.push(v)}}
+  if(prices.length)out.price=Math.min(...prices);
+  // seller
+  for(let i=0;i<lines.length;i++){const l=lines[i];
+    let s=l.match(/^(?:продавец|sotuvchi|магазин)\s*[:\-–]?\s*(.{2,60})$/i);
+    if(s&&s[1]&&!/^\s*$/.test(s[1])){out.seller=s[1].trim();break}
+    if(/^(продавец|sotuvchi)$/i.test(l)&&lines[i+1]){out.seller=lines[i+1].slice(0,60);break}}
+  // name: longest early line that looks like a product title
+  const skip=/uzum|войти|корзин|каталог|избранн|заказы|доставк|kirish|savat|сум|so'm|отзыв|купили|рейтинг|продавец|категори|главная|рассроч|^\d/i;
+  const cand=lines.slice(0,60).filter(l=>l.length>=12&&l.length<=160&&!skip.test(l)&&/[a-zа-яё]{3,}/i.test(l)&&l.split(/\s+/).length>=2);
+  if(cand.length){cand.sort((a,b)=>b.length-a.length);out.name=cand[0]}
+  return out;
+}
+
+/* ---------- search results parser: many product cards from one pasted Uzum search page ---------- */
+const UI_SKIP=/^(uzum|uzum market|каталог|katalog|войти|kirish|корзина|savat|избранное|saralangan|заказы|buyurtmalar|фильтры?|сортировка|популярные|по популярности|показать ещё|в корзину|savatga|доставка.*|пункты выдачи|найдено.*|результат.*|главная|bosh sahifa|stay|оригинал|акция|хит продаж|новинка|скидка.*|распродажа)$/i;
+function isPriceLine(l){return /\d[\d\s  ]{2,}\s*(?:сум|so['ʻ’]?m|сўм)/i.test(l)&&l.length<48}
+function isInstLine(l){return /мес|oyiga|\boy\b|рассроч|muddatli|×\s*\d/i.test(l)}
+function isTitle(l){return l.length>=18&&l.length<=220&&!UI_SKIP.test(l)&&!isPriceLine(l)&&!isInstLine(l)&&/[a-zа-яё]{3,}/i.test(l)&&l.split(/\s+/).length>=3&&!/^[\d.,\s()★⭐]+$/.test(l)&&!/(отзыв|оцен|заказ|sharh|baho|buyurtma)/i.test(l)}
+function attrsOf(block){
+  const o={},prices=[];
+  for(const l of block){
+    if(isInstLine(l))continue;
+    for(const mm of l.matchAll(/(\d[\d\s  ]{2,})\s*(?:сум|so['ʻ’]?m|сўм)/gi)){const v=toNum(mm[1]);if(v>=1000&&v<1e10)prices.push(v)}
+    let m=l.match(/([1-5][.,]\d{1,2})\s*\(?\s*([\d\s ]+)?\s*(?:отзыв|оцен|sharh|baho)?/i);
+    if(m&&/^[\s(]*[1-5][.,]\d/.test(l)){o.rating=toNum(m[1]);if(m[2]&&toNum(m[2])>0)o.reviews=toNum(m[2])}
+    m=l.match(/([\d][\d\s ]*)\s*(?:отзыв|оцен|sharh|baho)/i);if(m&&!o.reviews)o.reviews=toNum(m[1]);
+    m=l.match(/(?:более\s*)?([\d][\d\s ]*)\s*\+?\s*(?:заказ|buyurtma|покуп)/i)||l.match(/купили\s*(?:более\s*)?([\d\s ]+)/i);if(m)o.orders=toNum(m[1]);
+  }
+  if(prices.length)o.price=Math.min(...prices);
+  return o;
+}
+function parseSerp(txt){
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const idx=lines.map((l,i)=>isTitle(l)?i:-1).filter(i=>i>=0);
+  if(!idx.length)return [];
+  // Attributes follow the title (mode A) or precede it (mode B): decide by where prices sit around the first titles.
+  const last=idx[idx.length-1];
+  const before=lines.slice(Math.max(0,idx[0]-8),idx[0]).some(isPriceLine);
+  const afterLast=lines.slice(last+1,last+9).some(isPriceLine);
+  const modeB=before&&!afterLast;
+  const cards=[],seen=new Set();
+  idx.forEach((ti,k)=>{
+    const block=modeB?lines.slice(k?idx[k-1]+1:Math.max(0,ti-8),ti):lines.slice(ti+1,idx[k+1]??ti+9);
+    const a=attrsOf(block);if(!a.price)return;
+    const name=lines[ti].slice(0,160),key=name.toLowerCase()+"|"+a.price;if(seen.has(key))return;seen.add(key);
+    cards.push({name,...a});
+  });
+  return cards;
+}
+
+/* ---------- economics ---------- */
+function setupCalc(price){
+  const s=niche().setup||{},L=(+s.L||0)*(+s.W||0)*(+s.H||0)/1e6,lit=L>0?Math.ceil(L-1e-9):0;
+  const log=lit>0?Math.min(50000,5250+Math.max(0,lit-1)*250):null;
+  const buy=+s.buy||0,comm=+s.comm,tax=+s.tax||0;
+  if(!buy||!isFinite(comm))return null;
+  const ded=price*comm/100+(log??0)+price*tax/100;
+  const profit=price-buy-ded;
+  return {profit,margin:price>0?profit/price*100:NaN,log,lit};
+}
+
+/* ---------- analysis ---------- */
+/* Demand metric: orders when most competitors show «купили N раз», otherwise reviews (search cards usually show only reviews). */
+let MET="orders";
+const pv=i=>MET==="orders"?(+i.orders||0):(+i.reviews||0);
+const metName=()=>MET==="orders"?"Заказы":"Отзывы";
+function analyse(items){
+  const comp=items.filter(i=>!i.mine);
+  const all=items;
+  const withO=comp.filter(i=>i.orders>0).length;
+  MET=comp.length&&withO/comp.length>=.6?"orders":(all.some(i=>i.reviews>0)?"reviews":"orders");
+  const prices=all.filter(i=>i.price>0).map(i=>+i.price);
+  const rev=all.reduce((s,i)=>s+(+i.price||0)*(+i.orders||0),0);
+  const totalOrders=all.reduce((s,i)=>s+(+i.orders||0),0);
+  const totalPv=all.reduce((s,i)=>s+pv(i),0);
+  const monthly=all.filter(i=>i.days>0&&i.orders>0).map(i=>i.orders/i.days*30);
+  const sorted=[...comp].sort((a,b)=>pv(b)-pv(a));
+  const compPv=comp.reduce((s,i)=>s+pv(i),0);
+  const top3=sorted.slice(0,3).reduce((s,i)=>s+pv(i),0);
+  const top3share=compPv>0&&comp.length>=4?top3/compPv:NaN;
+  const sellers={};comp.forEach(i=>{const k=(i.seller||"—").trim().toLowerCase();sellers[k]=(sellers[k]||0)+pv(i)});
+  const ratings=comp.filter(i=>i.rating>0).map(i=>+i.rating);
+  const avgRating=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:NaN;
+  const medPrice=median(prices);
+  const medOrders=median(comp.map(pv));
+  const medMonthly=median(comp.filter(i=>i.days>0&&i.orders>0).map(i=>i.orders/i.days*30));
+  // scores (reviews mode: roughly 1 review per ~10 orders, used only as a scale for the demand score)
+  const dBase=isFinite(medMonthly)?medMonthly*12:(MET==="orders"?medOrders:medOrders*10);
+  const sDemand=isFinite(dBase)&&dBase>0?clamp(Math.log10(dBase)/4*100,0,100):0;
+  const sComp=!isFinite(top3share)?50:clamp((1-top3share)*100+(Object.keys(sellers).length>=5?10:0),0,100);
+  const pm=isFinite(medPrice)?setupCalc(medPrice):null;
+  const sMargin=pm?clamp(pm.margin/25*100,0,100):null;
+  const sRating=isFinite(avgRating)?clamp((5-avgRating)/0.8*100,0,100):50;
+  const score=Math.round(0.4*sDemand+0.25*sComp+(sMargin==null?0.25*50:0.25*sMargin)+0.1*sRating);
+  return {comp,all,rev,totalOrders,totalPv,monthly,sorted,top3share,sellers,avgRating,medPrice,medOrders,medMonthly,sDemand,sComp,sMargin,sRating,score,pm,prices};
+}
+const verdictOf=s=>s>=70?["Перспективная ниша","g"]:s>=45?["Можно пробовать","m"]:["Сложная ниша","b"];
+
+/* ---------- render ---------- */
+let sortKey="orders",sortUp=false;
+function render(){
+  const n=niche(),A=analyse(n.items);
+  renderNiches();
+  // KPIs
+  const [vt,vc]=verdictOf(A.score);
+  const C=2*Math.PI*36,off=C*(1-A.score/100);
+  $("kpis").innerHTML=`
+    <div class="glass kpi rv in"><span>Товаров в анализе</span><b>${A.all.length}</b><small>конкурентов: ${A.comp.length}</small></div>
+    <div class="glass kpi"><span>${MET==="orders"?"Заказов всего":"Отзывов всего"}</span><b>${short(A.totalPv)}</b><small>${isFinite(A.medMonthly)?"медиана ≈ "+fmt(A.medMonthly)+" / мес":"медиана "+fmt(A.medOrders)}</small></div>
+    <div class="glass kpi"><span>Оценка выручки ниши</span><b>${A.rev>0?short(A.rev):"—"}</b><small>${A.rev>0?"сум · цена × заказы":"нужны данные «купили N раз»"}</small></div>
+    <div class="glass kpi"><span>Медианная цена</span><b>${short(A.medPrice)}</b><small>${A.prices.length?"от "+short(Math.min(...A.prices))+" до "+short(Math.max(...A.prices)):"—"}</small></div>
+    <div class="glass kpi"><span>Доля топ-3</span><b>${isFinite(A.top3share)?Math.round(A.top3share*100)+"%":"—"}</b><small>${isFinite(A.top3share)?(A.top3share>.75?"рынок занят лидерами":A.top3share>.5?"средняя конкуренция":"рынок раздроблен"):"нужно 4+ конкурента"}</small></div>
+    <div class="glass score"><svg class="ring" viewBox="0 0 86 86" aria-label="Оценка ниши ${A.score} из 100"><circle class="bg" cx="43" cy="43" r="36"/><circle class="fg" cx="43" cy="43" r="36" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 43 43)"><animate attributeName="stroke-dashoffset" from="${C}" to="${off}" dur="1.1s" fill="freeze"/></circle><text x="43" y="51" text-anchor="middle">${A.score}</text></svg>
+      <div class="v"><span class="tag ${vc}">${vt}</span><b>Оценка ниши</b><small>спрос ${Math.round(A.sDemand)} · конкуренция ${Math.round(A.sComp)} · маржа ${A.sMargin==null?"—":Math.round(A.sMargin)}</small></div></div>`;
+  renderOrdersChart(A);renderSegChart(A);renderScatter(A);renderTable(A);renderVerdicts(A);renderProductVerdict(A);
+}
+
+/* ---------- product verdict: is the seller's (or analysed) product good? ---------- */
+function productVerdict(A){
+  const T=A.all.find(i=>i.mine),C=A.comp;
+  if(!T||C.length<3||!(T.price>0))return null;
+  const cp=C.filter(i=>i.price>0).map(i=>+i.price),med=median(cp);
+  const cheaper=cp.filter(p=>p<T.price).length,pricePct=cp.length?cheaper/cp.length:NaN;
+  const sPrice=isFinite(med)?clamp(100-(T.price/med-1)*200,0,100):50;
+  const sQual=T.rating>0&&isFinite(A.avgRating)?clamp(50+(T.rating-A.avgRating)*100,0,100):50;
+  const pc=setupCalc(+T.price),sMarg=pc?clamp(pc.margin/25*100,0,100):50;
+  const score=Math.round(.3*A.sDemand+.2*A.sComp+.2*sPrice+.1*sQual+.2*sMarg);
+  const pros=[],cons=[],notes=[];
+  const unit=MET==="orders"?"заказов":"отзывов";
+  if(A.sDemand>=60)pros.push(`Спрос есть: у типичного конкурента ≈ ${fmt(A.medOrders)} ${unit}.`);else if(A.sDemand<35)cons.push(`Спрос слабый: у типичного конкурента всего ≈ ${fmt(A.medOrders)} ${unit}.`);
+  if(isFinite(A.top3share)){if(A.top3share>.75)cons.push(`Топ-3 конкурента забирают ${Math.round(A.top3share*100)}% ${MET==="orders"?"заказов":"отзывов"} — пробиться будет сложно.`);else if(A.top3share<.5)pros.push(`Лидеры не монополизировали нишу: у топ-3 только ${Math.round(A.top3share*100)}%.`)}
+  if(isFinite(med)){const d=Math.round((T.price/med-1)*100);
+    if(d<=-5)pros.push(`Цена на ${-d}% ниже медианы конкурентов (${fmt(med)} сум).`);
+    else if(d>=15)cons.push(`Цена на ${d}% выше медианы конкурентов (${fmt(med)} сум) — нужна причина платить больше.`);
+    else notes.push(`Цена в рынке: медиана конкурентов ${fmt(med)} сум.`)}
+  if(T.rating>0&&isFinite(A.avgRating)){if(T.rating>=A.avgRating+.1)pros.push(`Рейтинг ${String(T.rating).replace(".",",")} выше среднего у конкурентов (${A.avgRating.toFixed(1).replace(".",",")}).`);else if(T.rating<=A.avgRating-.2)cons.push(`Рейтинг ${String(T.rating).replace(".",",")} ниже среднего у конкурентов (${A.avgRating.toFixed(1).replace(".",",")}).`)}
+  if(pc){if(pc.margin>=20)pros.push(`Хорошая маржа: ≈ ${fmt(pc.profit)} сум чистыми с шт. (${Math.round(pc.margin)}%).`);else if(pc.margin<8)cons.push(pc.profit<0?`Убыток ≈ ${fmt(-pc.profit)} сум с каждой шт. при этой цене.`:`Низкая маржа: ≈ ${fmt(pc.profit)} сум с шт. (${Math.round(pc.margin)}%).`);else notes.push(`Маржа средняя: ≈ ${fmt(pc.profit)} сум с шт. (${Math.round(pc.margin)}%).`);
+    if(pc.log==null)notes.push("Логистика не учтена — укажите размеры коробки в блоке «Ваш товар».")}
+  else notes.push((niche().setup||{}).buy?"Выберите категорию в блоке «Ваш товар» — без комиссии прибыль не посчитать.":"Укажите закупку — тогда в оценку войдёт ваша прибыль.");
+  const st=niche().setup||{},cc=BYID.get(st.catId);
+  if(cc)notes.push(`Комиссия ${String(st.comm).replace(".",",")}% — категория «${cc.leaf}». Если категория другая, выберите её в блоке «Ваш товар в этой нише».`);
+  if(C.length<8)notes.push(`Конкурентов в анализе ${C.length} — для надёжного вывода лучше 15–40.`);
+  if(MET==="reviews")notes.push("Спрос оценён по отзывам: в поиске Uzum не видно «купили N раз».");
+  const [label,cls]=score>=70?["Хороший товар","g"]:score>=50?["Средний товар","m"]:["Рискованный товар","b"];
+  return {T,score,label,cls,pros,cons,notes,med,pricePct,pc};
+}
+function renderProductVerdict(A){
+  const box=$("qResult"),V=productVerdict(A);
+  if(!V){box.hidden=true;box.innerHTML="";return}
+  const C=2*Math.PI*36,off=C*(1-V.score/100),T=V.T;
+  box.hidden=false;
+  box.innerHTML=`<div class="verdict ${V.cls}">
+    <svg class="ring" viewBox="0 0 86 86" style="width:110px;height:110px" aria-label="Оценка товара ${V.score} из 100"><circle class="bg" cx="43" cy="43" r="36"/><circle class="fg" cx="43" cy="43" r="36" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 43 43)"><animate attributeName="stroke-dashoffset" from="${C}" to="${off}" dur="1.1s" fill="freeze"/></circle><text x="43" y="51" text-anchor="middle">${V.score}</text></svg>
+    <div style="min-width:0">
+      <span class="small">Вывод по товару</span>
+      <div class="big">${esc(V.label)}</div>
+      <div class="pname">${T.url&&/^https:\/\//.test(T.url)?`<a href="${esc(T.url)}" target="_blank" rel="noopener">${esc(T.name)}</a>`:esc(T.name)}</div>
+      <div class="vgrid">
+        <div><span>Цена</span><b>${short(T.price)}</b><small>медиана ${short(V.med)}</small></div>
+        <div><span>Дешевле вас</span><b>${isFinite(V.pricePct)?Math.round(V.pricePct*100)+"%":"—"}</b><small>конкурентов</small></div>
+        <div><span>Рейтинг</span><b>${T.rating?String(T.rating).replace(".",","):"—"}</b><small>средний ${isFinite(A.avgRating)?A.avgRating.toFixed(1).replace(".",","):"—"}</small></div>
+        <div><span>Ваша прибыль</span><b class="${V.pc?(V.pc.profit>=0?"p":"n"):""}">${V.pc?(V.pc.profit<0?"−":"")+short(Math.abs(V.pc.profit)):"—"}</b><small>${V.pc?Math.round(V.pc.margin)+"% с шт.":"нужна закупка"}</small></div>
+      </div>
+    </div></div>
+    <div class="ver" style="margin-top:12px">${V.pros.map(t=>`<div class="g"><i>+</i><span>${esc(t)}</span></div>`).join("")}${V.cons.map(t=>`<div class="b"><i>−</i><span>${esc(t)}</span></div>`).join("")}${V.notes.map(t=>`<div class="i"><i>i</i><span>${esc(t)}</span></div>`).join("")}</div>
+    <p class="hint" style="margin-top:10px">Ниже — подробный разбор ниши: графики, таблица конкурентов и выводы.</p>`;
+}
+function renderNiches(){
+  $("niche").innerHTML=db.niches.map(n=>`<option value="${esc(n.id)}">${esc(n.name)} (${n.items.length})</option>`).join("");
+  $("niche").value=niche().id;
+}
+function renderOrdersChart(A){
+  const items=[...A.all].sort((a,b)=>pv(b)-pv(a)).slice(0,10);
+  const h=$("chOrders").previousElementSibling;if(h)h.innerHTML=`<i></i>${metName()} по товарам`;
+  if(!items.length){$("chOrders").innerHTML=`<div class="empty">Добавьте товары — здесь появятся их заказы.</div>`;return}
+  const narrow=innerWidth<600,max=Math.max(...items.map(pv),1),W=narrow?340:520,rh=30,H=items.length*rh+6,lx=narrow?120:170,cut=narrow?15:26;
+  $("chOrders").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Заказы по товарам">${items.map((it,k)=>{const y=k*rh+4,w=Math.max(2,(W-lx-60)*pv(it)/max);
+    const nm=it.name.length>cut?it.name.slice(0,cut-1)+"…":it.name;
+    return `<text class="lbl" x="0" y="${y+17}">${esc(nm)}</text><rect x="${lx}" y="${y+5}" width="${w}" height="16" rx="5" fill="${it.mine?"#5eead4":"url(#rg)"}"><animate attributeName="width" from="0" to="${w}" dur=".8s" begin="${k*0.06}s" fill="freeze"/></rect><text class="num" x="${lx+w+8}" y="${y+17}">${short(pv(it))}</text>`}).join("")}</svg>`;
+}
+function renderSegChart(A){
+  const ps=A.all.filter(i=>i.price>0);
+  if(ps.length<2){$("chSeg").innerHTML=`<div class="empty">Нужно минимум 2 товара с ценой.</div>`;return}
+  const lo=Math.min(...ps.map(i=>i.price)),hi=Math.max(...ps.map(i=>i.price)),k=4,step=(hi-lo)/k||1;
+  const b=Array.from({length:k},(_,i)=>({from:lo+step*i,to:lo+step*(i+1),orders:0,n:0}));
+  ps.forEach(i=>{const j=Math.min(k-1,Math.floor((i.price-lo)/step));b[j].orders+=pv(i);b[j].n++});
+  const max=Math.max(...b.map(x=>x.orders),1),W=340,H=200,bw=(W-20)/k;
+  $("chSeg").innerHTML=`<svg viewBox="0 0 ${W} ${H+44}" role="img" aria-label="Ценовые сегменты"><line class="ax" x1="0" x2="${W}" y1="${H}" y2="${H}"/>${b.map((x,i)=>{const h=Math.max(3,(H-30)*x.orders/max),X=10+i*bw+6;
+    return `<rect x="${X}" y="${H-h}" width="${bw-12}" height="${h}" rx="7" fill="url(#rg)" opacity="${x.n?1:.25}"><animate attributeName="height" from="0" to="${h}" dur=".8s" fill="freeze"/><animate attributeName="y" from="${H}" to="${H-h}" dur=".8s" fill="freeze"/></rect>
+    <text class="num" x="${X+(bw-12)/2}" y="${H-h-6}" text-anchor="middle">${short(x.orders)}</text>
+    <text x="${X+(bw-12)/2}" y="${H+16}" text-anchor="middle">${short(x.from)}–</text><text x="${X+(bw-12)/2}" y="${H+30}" text-anchor="middle">${short(x.to)}</text>
+    <text x="${X+(bw-12)/2}" y="${H+43}" text-anchor="middle" style="fill:var(--dim)">${x.n} шт</text>`}).join("")}</svg>`;
+}
+function renderScatter(A){
+  const ps=A.all.filter(i=>i.price>0&&pv(i)>0);
+  if(ps.length<2){$("chScatter").innerHTML=`<div class="empty">Нужно минимум 2 товара с ценой и заказами или отзывами.</div>`;return}
+  const W=340,H=220,p={l:42,r:12,t:12,b:30};
+  const xs=ps.map(i=>i.price),ys=ps.map(pv),x0=Math.min(...xs)*.9,x1=Math.max(...xs)*1.05,y1=Math.max(...ys)*1.12;
+  const X=v=>p.l+(v-x0)/(x1-x0||1)*(W-p.l-p.r),Y=v=>H-p.b-(v/y1)*(H-p.t-p.b);
+  const maxR=Math.max(...ps.map(i=>i.reviews||0),1);
+  const ticksY=[0,.5,1].map(f=>y1*f);
+  $("chScatter").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Цена и количество заказов">
+    ${ticksY.map(v=>`<line class="ax" x1="${p.l}" x2="${W-p.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${p.l-6}" y="${Y(v)+3}" text-anchor="end">${short(v)}</text>`).join("")}
+    <text x="${p.l}" y="${H-8}">${short(x0)}</text><text x="${W-p.r}" y="${H-8}" text-anchor="end">${short(x1)} сум</text>
+    ${ps.map((i,k)=>{const r=5+9*Math.sqrt((i.reviews||0)/maxR);return `<circle cx="${X(i.price)}" cy="${Y(pv(i))}" r="${r}" fill="${i.mine?"#5eead4":"#d946ef"}" fill-opacity="${i.mine?.9:.55}" stroke="${i.mine?"#5eead4":"#f472b6"}" stroke-width="1.5"><title>${esc(i.name)} — ${fmt(i.price)} сум, ${fmt(pv(i))} ${MET==="orders"?"заказов":"отзывов"}</title><animate attributeName="r" from="0" to="${r}" dur=".6s" begin="${k*0.05}s" fill="freeze"/></circle>`}).join("")}
+  </svg><p class="hint">Размер круга — отзывы. <span style="color:var(--plus)">●</span> ваш товар.</p>`;
+}
+const COLS=[["name","Товар"],["price","Цена"],["orders","Заказы"],["monthly","В месяц"],["rev","Выручка"],["share","Доля"],["reviews","Отзывы"],["rating","Рейтинг"],["profit","Ваша прибыль"],["act",""]];
+function renderTable(A){
+  $("thead").innerHTML=COLS.map(([k,t])=>`<th data-k="${k}" class="${k===sortKey?"s"+(sortUp?" up":""):""}">${t}</th>`).join("");
+  const total=A.totalPv||1;
+  const rows=A.all.map(i=>{const pc=i.price>0?setupCalc(+i.price):null;return {...i,monthly:i.days>0&&i.orders>0?i.orders/i.days*30:NaN,rev:(+i.price||0)*(+i.orders||0),share:pv(i)/total,profit:pc?pc.profit:NaN,margin:pc?pc.margin:NaN}});
+  rows.sort((a,b)=>{const va=a[sortKey],vb=b[sortKey];if(sortKey==="name")return sortUp?String(va).localeCompare(vb):String(vb).localeCompare(va);
+    const x=isFinite(va)?va:-Infinity,y=isFinite(vb)?vb:-Infinity;return sortUp?x-y:y-x});
+  if(!rows.length){$("tbody").innerHTML=`<tr><td colspan="10" class="empty" style="text-align:center;font-family:var(--f-body)">Пока пусто. Вставьте страницу товара Uzum выше и нажмите «Добавить в анализ».</td></tr>`;return}
+  $("tbody").innerHTML=rows.map(r=>`<tr class="${r.mine?"mine":""}">
+    <td class="nm">${r.url&&/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}<small>${esc(r.seller||"")}</small></td>
+    <td>${fmt(r.price)}</td><td>${fmt(r.orders)}</td><td>${isFinite(r.monthly)?fmt(r.monthly):"—"}</td><td>${short(r.rev)}</td>
+    <td>${Math.round(r.share*100)}%<div class="bar2"><i style="width:${Math.round(r.share*100)}%"></i></div></td>
+    <td>${fmt(r.reviews)}</td><td>${r.rating?String(r.rating).replace(".",","):"—"}</td>
+    <td class="${isFinite(r.profit)?(r.profit>=0?"p":"n"):""}">${isFinite(r.profit)?(r.profit<0?"−":"")+fmt(Math.abs(r.profit))+`<small style="display:block;color:var(--dim)">${Math.round(r.margin)}%</small>`:"—"}</td>
+    <td><button type="button" class="ib" data-edit="${esc(r.id)}" title="Изменить" aria-label="Изменить">✎</button> <button type="button" class="ib x" data-del="${esc(r.id)}" title="Удалить" aria-label="Удалить">×</button></td></tr>`).join("");
+}
+function renderVerdicts(A){
+  const v=[],s=niche().setup||{};
+  if(A.comp.length<3)v.push(["i","i",`Добавьте хотя бы 5 конкурентов — сейчас ${A.comp.length}. Чем больше товаров, тем точнее выводы.`]);
+  if(isFinite(A.medMonthly))v.push([A.medMonthly>=100?"g":A.medMonthly>=30?"m":"b",A.medMonthly>=100?"✓":"!",`Типичный конкурент продаёт ≈ ${fmt(A.medMonthly)} шт. в месяц.`+(A.medMonthly<30?" Спрос небольшой.":"")]);
+  else if(A.comp.length)v.push(["i","i","Впишите «дней на Uzum» хотя бы у части товаров — тогда появятся продажи в месяц."]);
+  if(isFinite(A.top3share)){if(A.top3share>.75)v.push(["b","!",`Топ-3 забирают ${Math.round(A.top3share*100)}% заказов — рынок занят лидерами, нужен сильный оффер или цена.`]);
+    else if(A.top3share<.5)v.push(["g","✓",`Топ-3 забирают только ${Math.round(A.top3share*100)}% заказов — ниша раздроблена, зайти легче.`]);
+    else v.push(["m","~",`Топ-3 забирают ${Math.round(A.top3share*100)}% заказов — средняя конкуренция.`]);}
+  if(isFinite(A.avgRating)){if(A.avgRating<4.6)v.push(["g","✓",`Средний рейтинг конкурентов ${A.avgRating.toFixed(1).replace(".",",")} — покупатели недовольны, можно выиграть качеством.`]);
+    else v.push(["m","~",`Средний рейтинг конкурентов ${A.avgRating.toFixed(1).replace(".",",")} — качество у всех высокое, отличайтесь дизайном или комплектацией.`]);}
+  if(A.pm){v.push([A.pm.margin>=20?"g":A.pm.margin>=8?"m":"b",A.pm.margin>=8?"✓":"!",`При медианной цене ${fmt(A.medPrice)} сум ваша чистая прибыль ≈ ${fmt(A.pm.profit)} сум с шт. (${Math.round(A.pm.margin)}%).`+(A.pm.log==null?" Логистика не учтена — укажите размеры коробки.":"")]);
+    const comp=A.comp.filter(i=>i.price>0);if(comp.length){const be=bePrice();if(isFinite(be))v.push(["i","i",`Ваша цена безубыточности ≈ ${fmt(be)} сум. ${comp.filter(i=>i.price<be).length} из ${comp.length} конкурентов продают дешевле.`])}}
+  else v.push(["i","i","Укажите категорию и свою закупку справа — увидите свою прибыль при ценах конкурентов."]);
+  // free segment
+  const ps=A.all.filter(i=>i.price>0);if(ps.length>=4){const lo=Math.min(...ps.map(i=>i.price)),hi=Math.max(...ps.map(i=>i.price)),step=(hi-lo)/4;
+    const b=[0,0,0,0];ps.forEach(i=>{b[Math.min(3,Math.floor((i.price-lo)/(step||1)))]++});const j=b.indexOf(Math.min(...b));
+    if(b[j]<=1&&j>0&&j<3)v.push(["g","✓",`Мало товаров в сегменте ${short(lo+step*j)}–${short(lo+step*(j+1))} сум — возможное свободное место по цене.`]);}
+  $("verdicts").innerHTML=v.map(([c,i,t])=>`<div class="${c}"><i>${i}</i><span>${esc(t)}</span></div>`).join("")||`<div class="i"><i>i</i><span>Добавьте товары, чтобы увидеть выводы.</span></div>`;
+}
+function bePrice(){let lo=0,hi=1e9;for(let k=0;k<60;k++){const m=(lo+hi)/2,r=setupCalc(m);if(!r)return NaN;(r.profit>=0)?hi=m:lo=m}return Math.ceil(hi/100)*100}
+
+/* ---------- setup panel ---------- */
+function renderSetup(){
+  const s=niche().setup||(niche().setup={tax:4});
+  $("sBuy").value=s.buy??"";$("sComm").value=s.comm??"";$("sTax").value=s.tax??4;$("sL").value=s.L??"";$("sW").value=s.W??"";$("sH").value=s.H??"";
+  const c=BYID.get(s.catId);
+  $("chosen").innerHTML=c?`<b>${esc(c.leaf)}</b><span class="path">${esc(c.path.join(" › "))}</span><span class="small">FBO ${esc(rateTxt(c.rates[0]))} · FBS ${esc(rateTxt(c.rates[1]))} · DBS ${esc(rateTxt(c.rates[2]))}</span>`:
+    `<span class="small">${CATS.length?"Найдите категорию — комиссия подставится сама.":"Таблица комиссий не загрузилась — введите комиссию вручную."}</span>`;
+  const L=(+s.L||0)*(+s.W||0)*(+s.H||0)/1e6,lit=L>0?Math.ceil(L-1e-9):0;
+  $("sInfo").textContent=lit?`Объём ${lit} л → логистика Uzum ${fmt(Math.min(50000,5250+Math.max(0,lit-1)*250))} сум/шт. Налог считается от цены продажи.`:"Без размеров коробки логистика не учитывается.";
+}
+function setupFromInputs(){const s=niche().setup||(niche().setup={});
+  ["sBuy:buy","sComm:comm","sTax:tax","sL:L","sW:W","sH:H"].forEach(p=>{const [id,k]=p.split(":");const v=$(id).value;s[k]=v===""?undefined:+v});
+  save();renderSetup();render();}
+
+/* ---------- events ---------- */
+let editing=null;
+$("parse").addEventListener("click",()=>{
+  const r=parsePage($("paste").value);
+  const map={name:"pName",price:"pPrice",orders:"pOrders",reviews:"pReviews",rating:"pRating",seller:"pSeller"};
+  Object.entries(map).forEach(([k,id])=>{if(r[k]!=null&&r[k]!=="")$(id).value=r[k]});
+  const lab={name:"название",price:"цена",orders:"заказы",reviews:"отзывы",rating:"рейтинг",seller:"продавец"};
+  $("found").innerHTML=Object.keys(lab).map(k=>`<span class="${r[k]!=null?"y":"n"}">${r[k]!=null?"✓":"–"} ${lab[k]}</span>`).join("");
+  const n=Object.keys(r).length;
+  $("addMsg").className="msg"+(n?"":" err");$("addMsg").textContent=n?`Найдено полей: ${n} из 6. Проверьте и дополните.`:"Ничего не нашлось — впишите цифры вручную.";
+});
+function readForm(){return {name:$("pName").value.trim(),price:+$("pPrice").value||0,orders:+$("pOrders").value||0,reviews:+$("pReviews").value||0,
+  rating:+$("pRating").value||0,seller:$("pSeller").value.trim(),days:+$("pDays").value||0,url:$("pUrl").value.trim(),mine:$("pMine").checked}}
+function clearForm(){["paste","pName","pPrice","pOrders","pReviews","pRating","pSeller","pDays","pUrl"].forEach(id=>$(id).value="");$("pMine").checked=false;$("found").innerHTML="";editing=null;$("addBtn").textContent="Добавить в анализ"}
+$("addBtn").addEventListener("click",()=>{
+  const f=readForm();
+  if(!f.name||!f.price){$("addMsg").className="msg err";$("addMsg").textContent="Укажите хотя бы название и цену.";return}
+  const n=niche();
+  if(n.example){ // first real product: start a real niche instead of mixing with example rows
+    const nn={id:uid(),name:"Моя ниша "+(db.niches.length),items:[],setup:{tax:4}};db.niches.push(nn);db.cur=nn.id;toast("Создана новая ниша — пример остался отдельно");}
+  const cur=niche();
+  if(f.mine)cur.items.forEach(i=>i.mine=false);
+  if(editing){const it=cur.items.find(i=>i.id===editing);if(it)Object.assign(it,f)}else cur.items.push({id:uid(),...f});
+  save();clearForm();$("addMsg").className="msg";$("addMsg").textContent="Добавлено ✓";render();renderSetup();
+});
+$("clearBtn").addEventListener("click",()=>{clearForm();$("addMsg").textContent=""});
+$("tbody").addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]"),ed=e.target.closest("[data-edit]");const n=niche();
+  if(d){n.items=n.items.filter(i=>i.id!==d.dataset.del);save();render();toast("Товар удалён")}
+  if(ed){const it=n.items.find(i=>i.id===ed.dataset.edit);if(!it)return;editing=it.id;
+    $("pName").value=it.name;$("pPrice").value=it.price||"";$("pOrders").value=it.orders||"";$("pReviews").value=it.reviews||"";$("pRating").value=it.rating||"";
+    $("pSeller").value=it.seller||"";$("pDays").value=it.days||"";$("pUrl").value=it.url||"";$("pMine").checked=!!it.mine;$("addBtn").textContent="Сохранить изменения";
+    $("add").scrollIntoView({behavior:reduce?"auto":"smooth"});}
+});
+$("thead").addEventListener("click",e=>{const th=e.target.closest("th[data-k]");if(!th||th.dataset.k==="act")return;
+  if(sortKey===th.dataset.k)sortUp=!sortUp;else{sortKey=th.dataset.k;sortUp=th.dataset.k==="name"}renderTable(analyse(niche().items))});
+$("niche").addEventListener("change",e=>{db.cur=e.target.value;save();renderSetup();render()});
+$("newNiche").addEventListener("click",()=>{const nn={id:uid(),name:"Новая ниша "+db.niches.length,items:[],setup:{tax:4}};db.niches.push(nn);db.cur=nn.id;save();renderSetup();render();askRename()});
+function askRename(){const box=$("confirmBox"),n=niche();box.hidden=false;box.style.color="var(--ink)";
+  box.innerHTML=`<label class="f" style="flex:1;min-width:200px"><span>Название ниши</span><input id="renIn" value="${esc(n.name)}"></label><button type="button" class="btn pri sm" id="renOk">Сохранить</button><button type="button" class="btn ghost sm" id="renNo">Отмена</button>`;
+  $("renIn").focus();$("renIn").select();
+  $("renOk").onclick=()=>{const v=$("renIn").value.trim();if(v){n.name=v.slice(0,80);n.example=false;save();render()}box.hidden=true};
+  $("renNo").onclick=()=>box.hidden=true;$("renIn").onkeydown=e=>{if(e.key==="Enter")$("renOk").click()}}
+$("renNiche").addEventListener("click",askRename);
+$("delNiche").addEventListener("click",()=>{const box=$("confirmBox"),n=niche();box.hidden=false;box.style.color="var(--warn)";
+  box.innerHTML=`<span>Удалить нишу «${esc(n.name)}» и ${n.items.length} товаров? Это нельзя отменить.</span><button type="button" class="btn danger sm" id="delOk">Да, удалить</button><button type="button" class="btn ghost sm" id="delNo">Отмена</button>`;
+  $("delOk").onclick=()=>{db.niches=db.niches.filter(x=>x.id!==n.id);if(!db.niches.length)db.niches=[JSON.parse(JSON.stringify(EXAMPLE))];db.cur=db.niches[0].id;save();box.hidden=true;renderSetup();render();toast("Ниша удалена")};
+  $("delNo").onclick=()=>box.hidden=true});
+$("csv").addEventListener("click",()=>{
+  const n=niche(),head=["Товар","Продавец","Цена","Заказы","В месяц","Выручка","Отзывы","Рейтинг","Ваша прибыль","Мой","Ссылка"];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[head.map(q).join(";")].concat(n.items.map(i=>{const pc=i.price>0?setupCalc(i.price):null;
+    return [i.name,i.seller,i.price,i.orders,i.days>0?Math.round(i.orders/i.days*30):"",(i.price||0)*(i.orders||0),i.reviews,i.rating,pc?Math.round(pc.profit):"",i.mine?"да":"",i.url].map(q).join(";")}));
+  const blob=new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(n.name.replace(/[^\wа-яё -]+/gi,"").trim()||"uzum-niche")+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("CSV скачан — откройте в Excel");
+});
+["sBuy","sComm","sTax","sL","sW","sH"].forEach(id=>$(id).addEventListener("input",()=>{clearTimeout(setupFromInputs.t);setupFromInputs.t=setTimeout(setupFromInputs,250)}));
+$("catq").addEventListener("input",e=>{const list=searchCats(e.target.value),box=$("results");
+  box.innerHTML=list.length?list.map((c,i)=>`<button type="button" role="option" data-id="${c.id}" class="${i?"":"act"}"><span>${esc(c.leaf)} <span class="r">${esc(rateTxt(c.rates[0]))}</span></span><span class="p">${esc(c.path.slice(0,-1).join(" › "))}</span></button>`).join(""):`<div class="small" style="padding:12px">Ничего не найдено.</div>`;
+  box.hidden=!e.target.value;$("catq").setAttribute("aria-expanded",String(!box.hidden))});
+$("results").addEventListener("mousedown",e=>e.preventDefault());
+$("results").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const c=BYID.get(+b.dataset.id),s=niche().setup||(niche().setup={});
+  s.catId=c.id;s.comm=c.rates[0]??s.comm;$("catq").value="";$("results").hidden=true;save();renderSetup();render()});
+$("catq").addEventListener("keydown",e=>{const box=$("results");if(box.hidden)return;const bs=[...box.querySelectorAll("button")];let i=bs.findIndex(b=>b.classList.contains("act"));
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(bs[i])bs[i].classList.remove("act");i=(i+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;bs[i].classList.add("act");bs[i].scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){e.preventDefault();if(bs[i])bs[i].click()}else if(e.key==="Escape")box.hidden=true});
+$("catq").addEventListener("blur",()=>setTimeout(()=>$("results").hidden=true,150));
+
+/* ---------- quick analysis by link ---------- */
+let qTarget=null,qComps=[];
+const isUzumUrl=u=>/^https:\/\/(www\.)?uzum\.uz\//i.test(u.trim());
+function queryFromName(n){
+  const ws=n.replace(/[,(].*$/,"").split(/\s+/).filter(w=>!/\d/.test(w)&&w.length>1);
+  const cyr=ws.filter(w=>/^[а-яё-]+$/i.test(w)&&!/^(для|и|с|в|на|от|из)$/i.test(w));
+  return (cyr.length>=2?cyr:ws).slice(0,3).join(" ").toLowerCase()}
+function guessCat(name){
+  const all=norm(name).split(/\s+/).filter(w=>w.length>=4);
+  const adj=/(ой|ый|ий|ая|ое|ые|ая|яя|ее|ие|ых|их|ую|юю)$/;
+  const ws=[...all.filter(w=>/[а-я]/.test(w)&&!adj.test(w)),...all.filter(w=>adj.test(w))];
+  for(const w of ws){const s=stem(w),hit=searchCats(w,5).find(c=>c.nleaf.includes(s));if(hit)return hit}
+  return null}
+function setSearch(q){const a=$("qSearch");if(q.trim()){a.href="https://uzum.uz/ru/search?query="+encodeURIComponent(q.trim());a.setAttribute("aria-disabled","false")}else{a.href="#";a.setAttribute("aria-disabled","true")}}
+$("qUrl").addEventListener("input",e=>{const u=e.target.value.trim(),a=$("qOpen");if(isUzumUrl(u)){a.href=u;a.setAttribute("aria-disabled","false")}else{a.href="#";a.setAttribute("aria-disabled","true")}});
+$("qQuery").addEventListener("input",e=>setSearch(e.target.value));
+$("qProdBtn").addEventListener("click",()=>{
+  const r=parsePage($("qProd").value);
+  const lab={name:"название",price:"цена",orders:"заказы",reviews:"отзывы",rating:"рейтинг"};
+  $("qProdFound").innerHTML=Object.keys(lab).map(k=>`<span class="${r[k]!=null?"y":"n"}">${r[k]!=null?"✓":"–"} ${lab[k]}</span>`).join("");
+  if(!r.name||!r.price){$("qs1").classList.remove("done");toast("Не нашлись название или цена — скопируйте страницу товара целиком");return}
+  qTarget={...r,url:isUzumUrl($("qUrl").value)?$("qUrl").value.trim():"",mine:true,id:uid()};
+  $("qs1").classList.add("done");
+  if(!$("qQuery").value)$("qQuery").value=queryFromName(r.name);
+  setSearch($("qQuery").value);toast("Товар разобран ✓ Теперь найдите похожие");
+});
+$("qSerpBtn").addEventListener("click",()=>{
+  const all=parseSerp($("qSerp").value);
+  const tn=qTarget?qTarget.name.toLowerCase():"";
+  qComps=all.filter(c=>c.name.toLowerCase()!==tn).map(c=>({...c,id:uid()}));
+  const m=$("qSerpMsg");
+  if(!qComps.length){m.className="msg err";m.textContent="Конкуренты не нашлись. Прокрутите поиск вниз и скопируйте страницу целиком.";$("qs2").classList.remove("done");return}
+  const withR=qComps.filter(c=>c.reviews||c.orders).length;
+  m.className="msg";m.textContent=`Найдено конкурентов: ${qComps.length} (с отзывами или заказами: ${withR})`;
+  $("qs2").classList.add("done");
+});
+$("qGo").addEventListener("click",()=>{
+  if(!qTarget){toast("Сначала шаг 1: вставьте и разберите страницу товара");$("qProd").focus();return}
+  if(qComps.length<3){toast("Нужно минимум 3 конкурента — шаг 2");$("qSerp").focus();return}
+  const name=qTarget.name;
+  const guess=CATS.length?guessCat(name):null;
+  const nn={id:uid(),name:"Анализ: "+name.slice(0,48),items:[{...qTarget},...qComps],
+    setup:{tax:4,buy:+$("qBuy").value||undefined,catId:guess?guess.id:undefined,comm:guess?guess.rates[0]??undefined:undefined}};
+  db.niches.push(nn);db.cur=nn.id;save();renderSetup();render();
+  $("qs3").classList.add("done");
+  toast(guess?`Категория определена: ${guess.leaf} — проверьте справа`:"Укажите категорию справа для точной комиссии");
+  setTimeout(()=>$("qResult").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}),80);
+});
+
+/* reveal */
+if(!reduce&&"IntersectionObserver" in window){document.documentElement.classList.add("anim");
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}}),{rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*80+"ms";io.observe(el)});
+  setTimeout(()=>document.querySelectorAll(".rv").forEach(el=>el.classList.add("in")),4000);}
+
+load();renderSetup();render();loadCats();
+let wasNarrow=innerWidth<600;addEventListener("resize",()=>{const n=innerWidth<600;if(n!==wasNarrow){wasNarrow=n;renderOrdersChart(analyse(niche().items))}});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
