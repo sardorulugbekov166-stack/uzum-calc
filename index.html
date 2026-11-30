@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор прибыли Uzum</title>
+<meta name="description" content="Калькулятор чистой прибыли продавца Uzum Market: комиссия по 5 000+ категориям, логистика, хранение, налог, маржа и ROI.">
+<meta name="theme-color" content="#3b54c8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uzum прибыль">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: two-column workbench — photo + inputs left, sticky receipt-style breakdown right; one column on phones */
+:root{
+  --bg:#f3f4f7; --panel:#ffffff; --ink:#161a24; --muted:#5d6578; --line:#dde1ea;
+  --accent:#3b54c8; --accent-soft:#e7ebfb; --minus:#b42d3a; --plus:#167a4a; --warn:#9a6200; --warn-soft:#fff3d9;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1218; --panel:#181c25; --ink:#e8ebf2; --muted:#9aa3b6; --line:#2b3140;
+  --accent:#8fa2ff; --accent-soft:#232a45; --minus:#ff7f8a; --plus:#5fd39a; --warn:#f2c063; --warn-soft:#33290f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --panel:#181c25; --ink:#e8ebf2; --muted:#9aa3b6; --line:#2b3140;
+  --accent:#8fa2ff; --accent-soft:#232a45; --minus:#ff7f8a; --plus:#5fd39a; --warn:#f2c063; --warn-soft:#33290f; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+img{max-width:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:var(--panel);color:var(--ink);font:600 13px var(--f-body);padding:7px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px;min-width:0}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:700}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:grid;gap:5px;font-size:13px;font-weight:600;min-width:0}
+label.f small,.small{font-weight:500;color:var(--muted);font-size:12.5px}
+input,select{width:100%;font:500 15px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
+input[type=number]{font-family:var(--f-num);font-size:14px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{flex:1;min-width:70px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px 6px;cursor:pointer;font-weight:700;background:var(--bg)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.flag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--warn-soft);color:var(--warn);letter-spacing:.02em;vertical-align:1px}
+.flag.ok{background:var(--accent-soft);color:var(--accent)}
+details{border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:14px}
+details .inner{display:grid;gap:12px;margin-top:12px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:10px 14px;font:700 14px var(--f-body);cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+/* photo */
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--bg);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.aiout{display:grid;gap:8px;font-size:13.5px}
+.aiout b{font-weight:700}
+.status{font-size:13px;font-weight:600;color:var(--muted)}
+.status.err{color:var(--minus)}
+/* category search */
+.catbox{position:relative}
+.results{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:320px;overflow:auto;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.results button{display:grid;gap:1px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:8px 10px;cursor:pointer;font:500 13.5px var(--f-body)}
+.results button:hover,.results button.act{background:var(--accent-soft)}
+.results .p{font-size:11.5px;color:var(--muted)}
+.results .r{font-family:var(--f-num);font-size:12px;color:var(--accent);font-weight:700}
+.chosen{background:var(--accent-soft);border-radius:8px;padding:9px 11px;font-size:13px;display:grid;gap:2px}
+.chosen .path{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:5px 10px;font:600 12.5px var(--f-body);cursor:pointer}
+.chips button:hover{border-color:var(--accent)}
+/* receipt */
+.receipt{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:820px){.receipt{position:static}}
+.prod{font-size:18px;font-weight:800;margin:0;overflow-wrap:anywhere}
+.prodmeta{color:var(--muted);font-size:13px;margin:2px 0 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-family:var(--f-num);font-size:13.5px;white-space:nowrap;padding-left:10px}
+td .d{display:block;font-size:12px;color:var(--muted)}
+tr.minus td.n{color:var(--minus)}
+tr.sum td{font-weight:800;border-bottom:2px solid var(--ink)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--bg);border-radius:10px;padding:10px;min-width:0}
+.kpi b{display:block;font-family:var(--f-num);font-size:clamp(15px,3.6vw,20px);overflow-wrap:anywhere}
+.kpi span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kpi.main{grid-column:1/-1;background:var(--accent-soft)}
+.kpi.main b{font-size:clamp(24px,6vw,32px)}
+.pos{color:var(--plus)} .neg{color:var(--minus)}
+.warnbox{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:9px 11px;font-size:13px;font-weight:600}
+.boxrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.boxrow .bt{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.boxrow .del{border:1px solid var(--line);background:var(--panel);color:var(--minus);border-radius:8px;width:40px;height:40px;font:700 18px var(--f-body);cursor:pointer}
+.batch{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:12px}
+.batch tr.sum td.n{color:var(--plus)}
+.batch tr.sum.neg td.n{color:var(--minus)}
+.src{font-size:12.5px;color:var(--muted);display:grid;gap:6px}
+.src a{color:var(--accent)}
+.src ul{margin:0;padding-left:18px;display:grid;gap:4px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-t="title">Калькулятор чистой прибыли — Uzum Market</h1>
+      <p class="sub" data-t="sub">Найдите категорию товара — комиссия подставится сама из официальной таблицы Uzum (5 000+ категорий). Введите размеры коробки, закупку и цену продажи — справа все удержания и чистая прибыль.</p>
+    </div>
+    <div class="lang" role="group" aria-label="Язык / Til">
+      <button type="button" id="lang-ru" aria-pressed="true">RU</button>
+      <button type="button" id="lang-uz" aria-pressed="false">UZ</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <form id="form" autocomplete="off" style="display:grid;gap:18px;min-width:0">
+
+      <section class="card" id="photoCard" hidden>
+        <h2 data-t="h_photo">Фото товара</h2>
+        <label class="drop" id="drop" for="photo">
+          <input id="photo" type="file" accept="image/*" multiple hidden>
+          <span class="btn ghost" aria-hidden="true" data-t="pick">Выбрать фото</span>
+          <span class="small" data-t="drop_h">Фото товара, коробки или этикетки с размерами. Можно 1–3 фото.</span>
+          <span class="thumbs" id="thumbs"></span>
+        </label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn" id="aiBtn" disabled data-t="ai_btn">Распознать и посчитать</button>
+          <button type="button" class="btn ghost" id="aiStop" hidden data-t="stop">Стоп</button>
+          <span class="status" id="aiStatus"></span>
+        </div>
+        <div class="aiout" id="aiOut" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2 data-t="h_prod">Товар</h2>
+        <label class="f"><span data-t="l_name">Название товара</span><input id="name" value="Пылесос"></label>
+        <div class="f" style="display:grid;gap:5px;font-size:13px;font-weight:600">
+          <label for="catq" data-t="l_cat">Категория Uzum (поиск по 5 000+ категориям)</label>
+          <div class="catbox">
+            <input id="catq" type="search" placeholder="например: пылесос, кроссовки, чехол" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+            <div class="results" id="results" role="listbox" hidden></div>
+          </div>
+          <div class="chosen" id="chosen"><span class="small" data-t="loading">Загружаю таблицу комиссий…</span></div>
+        </div>
+        <label class="f">
+          <span><span data-t="l_comm">Комиссия Uzum, %</span> <span id="commFlag" class="flag"></span></span>
+          <input id="comm" type="number" step="0.1" min="0" max="100" inputmode="decimal">
+          <small id="commNote"></small>
+        </label>
+        <div class="row">
+          <label class="f"><span data-t="l_buy">Цена закупки за 1 шт., сум</span><input id="buy" type="number" min="0" step="1000" value="800000" inputmode="numeric"></label>
+          <label class="f"><span data-t="l_sell">Цена продажи на Uzum, сум</span><input id="sell" type="number" min="0" step="1000" value="1200000" inputmode="numeric"></label>
+          <label class="f"><span data-t="l_qty">Количество, шт.</span><input id="qty" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-t="h_scheme">Схема работы и габариты</h2>
+        <div class="seg" role="radiogroup" aria-label="FBO / FBS / DBS">
+          <label><input type="radio" name="scheme" value="FBO" id="sFBO" checked>FBO</label>
+          <label><input type="radio" name="scheme" value="FBS" id="sFBS">FBS</label>
+          <label><input type="radio" name="scheme" value="DBS" id="sDBS">DBS</label>
+        </div>
+        <p class="hint" id="schemeHint"></p>
+        <div id="boxes" style="display:grid;gap:10px"></div>
+        <button type="button" class="btn ghost" id="addBox" style="justify-self:start" data-t="add_box">+ Добавить коробку (товар-комплект)</button>
+        <p class="hint"><span data-t="vol">Объём упаковки</span>: <b id="volOut">—</b> <span data-t="vol2">(округляется вверх до целого литра, как у Uzum)</span></p>
+        <p class="hint" id="kitHint" hidden data-t="kit_h">Комплект из нескольких коробок: объём считается как сумма всех коробок. Как Uzum считает логистику для таких комплектов, в справке не описано — уточните в поддержке продавцов.</p>
+        <label class="f"><span data-t="l_turn">Оборачиваемость товара на складе, дней (для FBO)</span><input id="turn" type="number" min="0" value="30" inputmode="numeric"><small data-t="turn_h">Сколько дней в среднем лежит единица до продажи. До 60 дней хранение бесплатное.</small></label>
+      </section>
+
+      <section class="card">
+        <h2 data-t="h_tax">Налог и выплаты</h2>
+        <div class="row">
+          <label class="f"><span data-t="l_taxmode">Налоговый режим</span>
+            <select id="taxmode">
+              <option value="4" data-t="tx_turn">Налог с оборота 4%</option>
+              <option value="custom" data-t="tx_custom">Своя ставка</option>
+              <option value="0" data-t="tx_none">Без налога с продажи (фикс. налог / учитываю отдельно)</option>
+            </select>
+          </label>
+          <label class="f"><span data-t="l_tax">Ставка налога, % от цены продажи</span><input id="tax" type="number" step="0.1" min="0" value="4" inputmode="decimal"></label>
+        </div>
+        <p class="hint" data-t="tax_h">Ставку уточните у своего бухгалтера: зависит от вашего режима (ИП, ООО, плательщик НДС).</p>
+        <label class="f"><span data-t="l_payout">График вывода денег</span>
+          <select id="payout">
+            <option value="0" data-t="po_2w">Раз в 2 недели / раз в месяц — 0%</option>
+            <option value="1" data-t="po_w">Раз в неделю — 1%</option>
+            <option value="1.5" data-t="po_d">Каждый рабочий день — 1,5%</option>
+            <option value="2.5" data-t="po_u">Срочный вывод — 2,5%</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary data-t="h_adv">Тарифы и прочие расходы (редактируемые)</summary>
+          <div class="inner">
+            <p class="hint" data-t="adv_h">Значения по умолчанию взяты из справки продавца Uzum (тарифы с 01.06.2026). Если Uzum изменит тарифы, поправьте их здесь.</p>
+            <div class="row">
+              <label class="f"><span data-t="l_l1">Логистика: первый литр, сум</span><input id="l1" type="number" min="0" value="5250"></label>
+              <label class="f"><span data-t="l_lx">Каждый доп. литр, сум</span><input id="lx" type="number" min="0" value="250"></label>
+              <label class="f"><span data-t="l_lmax">Максимум логистики, сум</span><input id="lmax" type="number" min="0" value="50000"></label>
+            </div>
+            <label class="f"><span data-t="l_logon">Логистический сбор Uzum для выбранной схемы</span>
+              <select id="logon"><option value="1" data-t="yes">Взимается</option><option value="0" data-t="no">Не взимается</option></select>
+            </label>
+            <div class="row">
+              <label class="f"><span data-t="l_srate">Хранение, сум за литр в день</span><input id="srate" type="number" min="0" step="1"><small id="srateNote"></small></label>
+              <label class="f"><span data-t="l_scap">Максимум хранения, сум за товар в день</span><input id="scap" type="number" min="0" step="100"></label>
+            </div>
+            <label class="f"><span><span data-t="l_acc">Приёмка на складе, сум за единицу</span> <span class="flag" data-t="check">уточнить</span></span><input id="acc" type="number" min="0" value="0"><small data-t="acc_h">Отдельный тариф за приёмку в справке не найден. Штрафы за расхождения при приёмке — 2 500 сум за единицу.</small></label>
+            <label class="f"><span><span data-t="l_ret">Возвраты и брак, % от цены продажи</span> <span class="flag" data-t="check">уточнить</span></span><input id="ret" type="number" min="0" step="0.5" value="0"><small data-t="ret_h">Обработка возвратов входит в комиссию и логистику, при возврате логистика возвращается. Сюда впишите свои ожидаемые потери (порча, уценка).</small></label>
+            <div class="row">
+              <label class="f"><span data-t="l_own">Своя доставка / упаковка, сум</span><input id="own" type="number" min="0" value="0"></label>
+              <label class="f"><span data-t="l_ads">Реклама и прочее, сум за единицу</span><input id="ads" type="number" min="0" value="0"></label>
+            </div>
+            <button type="button" class="btn ghost" id="reset" style="justify-self:start" data-t="reset">Вернуть пример «пылесос»</button>
+          </div>
+        </details>
+      </section>
+    </form>
+
+    <aside class="card receipt" aria-live="polite">
+      <div>
+        <p class="prod" id="pName">—</p>
+        <p class="prodmeta" id="pMeta">—</p>
+      </div>
+      <div id="warn" class="warnbox" hidden></div>
+      <div style="overflow-x:auto"><table><tbody id="rows"></tbody></table></div>
+      <div class="big">
+        <div class="kpi main"><span data-t="k_profit">Чистая прибыль с 1 шт.</span><b id="kProfit">—</b></div>
+        <div class="kpi"><span data-t="k_margin">Маржа</span><b id="kMargin">—</b></div>
+        <div class="kpi"><span>ROI</span><b id="kRoi">—</b></div>
+        <div class="kpi"><span data-t="k_be">Безубыточная цена</span><b id="kBe">—</b></div>
+      </div>
+      <div id="batch" class="batch" hidden>
+        <h2 id="batchH"></h2>
+        <table><tbody id="batchRows"></tbody></table>
+      </div>
+      <div class="src">
+        <b data-t="src_h">Источники тарифов (проверено 30.11.2026)</b>
+        <ul>
+          <li><a href="https://docs.google.com/spreadsheets/d/1J9EQEJqZcF3eRS4nLLAjR0M8jcb0QabZGFpfIP_mpRU/edit" target="_blank" rel="noopener" data-t="src0a">Официальный калькулятор Uzum</a> <span data-t="src0">(ссылка из справки seller.uzum.uz), лист «Комиссия на продажу»: комиссия по каждой категории для FBO / FBS / DBS с учётом скидок. Загружено 30.11.2026.</span></li>
+          <li><a href="https://seller.uzum.uz/manual/3.tariffs/" target="_blank" rel="noopener">seller.uzum.uz — Тарифы и вывод выручки</a>: <span data-t="src1">логистика с 01.06.2026 (5 250 сум за 1-й литр + 250 сум за каждый следующий, максимум 50 000), плата за вывод 0 / 1 / 1,5 / 2,5%.</span></li>
+          <li><a href="https://seller.uzum.uz/manual/6.product-preparation/" target="_blank" rel="noopener">seller.uzum.uz — Подготовка товара, п. 6.7</a>: <span data-t="src2">хранение FBO с 01.06.2026: 0–60 дней бесплатно; далее 12 / 18 / 24 сум за литр в день (максимум 5 000), для спецкатегорий 12 / 14 / 18 (максимум 3 000).</span></li>
+          <li data-t="src3">Логистика считается по объёму коробки — перед отгрузкой проверьте размеры рулеткой.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const T={
+ ru:{
+  c_tbl:"из таблицы Uzum", c_manual:"введено вручную", c_na:"нет в схеме",
+  c_note:(s,d)=>`Ставка для ${s} из официальной таблицы Uzum`+(d?` (уже с учётом скидки ${d}%).`:"."),
+  c_noscheme:s=>`Эта категория недоступна в схеме ${s} по таблице Uzum. Выберите другую схему или введите ставку сами.`,
+  c_pick:"Выберите категорию через поиск — комиссия подставится сама.",
+  c_rates:(f,s,d)=>`FBO ${f} · FBS ${s} · DBS ${d}`,
+  nores:"Ничего не найдено. Попробуйте другое слово (например, «пылесосы»).",
+  hFBO:"FBO: товар лежит на складе Uzum. Uzum хранит, собирает и доставляет. Платите комиссию, логистику и хранение (если оборачиваемость больше 60 дней).",
+  hFBS:"FBS: товар хранится у вас, вы собираете заказ и сдаёте в пункт Uzum. Хранения на складе Uzum нет.",
+  hDBS:"DBS: доставляете сами. Взимается ли логистика Uzum при DBS, в справке не сказано явно (по сторонним источникам — нет). Проверьте и переключите в «Тарифах», свою доставку впишите отдельно.",
+  r_sell:"Цена продажи", r_buy:"Закупка товара", r_comm:"Комиссия Uzum", r_log:"Логистика Uzum", r_stor:"Хранение на складе (FBO)", r_acc:"Приёмка", r_pay:"Плата за вывод денег", r_ret:"Возвраты и брак", r_own:"Своя доставка / упаковка", r_ads:"Реклама и прочее", r_tax:"Налог", r_total:"Всего удержаний и затрат",
+  d_comm:p=>`${p}% от цены продажи`, d_log:l=>`объём ${l} л`, d_lognot:"не взимается при выбранной настройке", d_stor:(r,d)=>r>0?`${r} сум/л в день × ${d} дн. (оценка)`:"бесплатно при оборачиваемости до 60 дней", d_storno:"нет склада Uzum", d_pay:p=>`${p}% от суммы к выплате · эквайринг уже входит в комиссию`, d_ret:p=>`${p}% от цены`, d_tax:p=>`${p}% от цены продажи`,
+  w_comm:"Введите комиссию: категория не выбрана или недоступна в этой схеме.", w_loss:"Товар продаётся в убыток.",
+  sum:"сум", stdT:"стандартный тариф", spT:"спецтариф для категории", srateN:(t,g)=>`${t}; группа оборачиваемости: ${g}`, free:"0–60 дн. (бесплатно)", l:"л",
+  ai_na:"Распознавание фото работает в опубликованной версии калькулятора на claude.ai. Здесь введите категорию и размеры вручную.",
+  ai_noimg:"В этом окне нельзя отправить фото Claude. Откройте калькулятор на claude.ai.",
+  ai_think:"Claude смотрит на фото… обычно 10–40 секунд", ai_done:"Готово. Категория, название и размеры подставлены, проверьте их.",
+  ai_err:{not_granted:"Доступ к Claude не разрешён — распознавание фото отключено.",rate_limited:"Слишком много запросов или исчерпан лимит. Попробуйте позже.",image_rejected:"Фото не подошло (формат или размер). Попробуйте другое.",invalid_json:"Claude ответил в неожиданном формате. Нажмите ещё раз.",refused:"Claude не смог обработать это фото.",session_expired:"Сессия истекла — войдите в claude.ai снова.",_:"Не получилось распознать. Попробуйте ещё раз."},
+  box:"Коробка", bl:"Длина, мм", bw:"Ширина, мм", bh:"Высота, мм", delbox:"Удалить коробку",
+  b_h:q=>`Итого за партию ${q} шт.`, b_rev:"Выручка", b_buy:"Закупка", b_ded:"Удержания Uzum, налог и расходы", b_profit:"Чистая прибыль",
+  ai_prod:"Товар", ai_dims:"Размеры в упаковке", ai_from_label:"взяты с этикетки/коробки", ai_est:"примерная оценка — проверьте рулеткой", ai_cat:"Категория", ai_alt:"Другие подходящие категории:", ai_weight:"Вес"
+ },
+ uz:{
+  c_tbl:"Uzum jadvalidan", c_manual:"qo'lda kiritilgan", c_na:"sxemada yo'q",
+  c_note:(s,d)=>`${s} uchun stavka Uzum rasmiy jadvalidan`+(d?` (${d}% chegirma hisobga olingan).`:"."),
+  c_noscheme:s=>`Uzum jadvaliga ko'ra bu toifa ${s} sxemasida mavjud emas. Boshqa sxemani tanlang yoki stavkani o'zingiz kiriting.`,
+  c_pick:"Qidiruv orqali toifani tanlang — komissiya avtomatik qo'yiladi.",
+  c_rates:(f,s,d)=>`FBO ${f} · FBS ${s} · DBS ${d}`,
+  nores:"Hech narsa topilmadi. Boshqa so'z bilan urinib ko'ring (masalan, «пылесосы»).",
+  hFBO:"FBO: tovar Uzum omborida. Uzum saqlaydi, yig'adi va yetkazadi. Komissiya, logistika va saqlash (aylanma 60 kundan oshsa) to'lanadi.",
+  hFBS:"FBS: tovar sizda saqlanadi, buyurtmani o'zingiz yig'ib Uzum punktiga topshirasiz. Uzum omborida saqlash yo'q.",
+  hDBS:"DBS: o'zingiz yetkazasiz. DBS'da Uzum logistikasi olinishi qo'llanmada aniq yozilmagan. «Tariflar»da tekshirib o'zgartiring, o'z yetkazishingizni alohida kiriting.",
+  r_sell:"Sotish narxi", r_buy:"Tovar xaridi", r_comm:"Uzum komissiyasi", r_log:"Uzum logistikasi", r_stor:"Omborda saqlash (FBO)", r_acc:"Qabul qilish", r_pay:"Pul yechish to'lovi", r_ret:"Qaytarish va brak", r_own:"O'z yetkazish / qadoqlash", r_ads:"Reklama va boshqalar", r_tax:"Soliq", r_total:"Jami ushlanmalar va xarajatlar",
+  d_comm:p=>`sotish narxining ${p}%`, d_log:l=>`hajmi ${l} l`, d_lognot:"tanlangan sozlamada olinmaydi", d_stor:(r,d)=>r>0?`${r} so'm/l kuniga × ${d} kun (taxmin)`:"aylanma 60 kungacha bo'lsa bepul", d_storno:"Uzum ombori yo'q", d_pay:p=>`to'lanadigan summaning ${p}% · ekvayring komissiyaga kiritilgan`, d_ret:p=>`narxning ${p}%`, d_tax:p=>`sotish narxining ${p}%`,
+  w_comm:"Komissiyani kiriting: toifa tanlanmagan yoki bu sxemada mavjud emas.", w_loss:"Tovar zararga sotilmoqda.",
+  sum:"so'm", stdT:"standart tarif", spT:"toifa uchun maxsus tarif", srateN:(t,g)=>`${t}; aylanma guruhi: ${g}`, free:"0–60 kun (bepul)", l:"l",
+  ai_na:"Foto orqali aniqlash claude.ai'dagi nashr qilingan versiyada ishlaydi. Bu yerda toifa va o'lchamlarni qo'lda kiriting.",
+  ai_noimg:"Bu oynada Claude'ga foto yuborib bo'lmaydi. Kalkulyatorni claude.ai'da oching.",
+  ai_think:"Claude fotoni ko'rmoqda… odatda 10–40 soniya", ai_done:"Tayyor. Toifa, nom va o'lchamlar qo'yildi — tekshiring.",
+  ai_err:{not_granted:"Claude'ga ruxsat berilmagan — foto orqali aniqlash o'chirildi.",rate_limited:"So'rovlar juda ko'p yoki limit tugadi. Keyinroq urinib ko'ring.",image_rejected:"Foto mos kelmadi (format yoki hajm). Boshqasini sinab ko'ring.",invalid_json:"Claude kutilmagan formatda javob berdi. Yana bir bor bosing.",refused:"Claude bu fotoni qayta ishlay olmadi.",session_expired:"Sessiya tugadi — claude.ai'ga qayta kiring.",_:"Aniqlab bo'lmadi. Yana urinib ko'ring."},
+  box:"Quti", bl:"Uzunligi, mm", bw:"Eni, mm", bh:"Balandligi, mm", delbox:"Qutini o'chirish",
+  b_h:q=>`${q} dona partiya uchun jami`, b_rev:"Tushum", b_buy:"Xarid", b_ded:"Uzum ushlanmalari, soliq va xarajatlar", b_profit:"Sof foyda",
+  ai_prod:"Tovar", ai_dims:"Qadoqdagi o'lchamlar", ai_from_label:"yorliq/qutidan olingan", ai_est:"taxminiy — ruletka bilan tekshiring", ai_cat:"Toifa", ai_alt:"Boshqa mos toifalar:", ai_weight:"Og'irligi"
+ }
+};
+const UI={uz:{
+ title:"Sof foyda kalkulyatori — Uzum Market", sub:"Tovar toifasini toping — komissiya Uzum rasmiy jadvalidan (5 000+ toifa) avtomatik qo'yiladi. Quti o'lchamlari, xarid va sotish narxini kiriting — o'ngda barcha ushlanmalar va sof foyda.",
+ h_photo:"Tovar fotosi", pick:"Foto tanlash", drop_h:"Tovar, quti yoki o'lchamlari yozilgan yorliq fotosi. 1–3 ta foto.", ai_btn:"Aniqlash va hisoblash", stop:"To'xtatish", loading:"Komissiya jadvali yuklanmoqda…",
+ h_prod:"Tovar", l_name:"Tovar nomi", l_cat:"Uzum toifasi (5 000+ toifa bo'yicha qidiruv)", l_comm:"Uzum komissiyasi, %", l_buy:"1 dona xarid narxi, so'm", l_sell:"Uzumdagi sotish narxi, so'm",
+ h_scheme:"Ish sxemasi va o'lchamlar", add_box:"+ Quti qo'shish (komplekt tovar)", kit_h:"Bir necha qutili komplekt: hajm barcha qutilar yig'indisi sifatida hisoblanadi. Uzum bunday komplektlar logistikasini qanday hisoblashi qo'llanmada yozilmagan — sotuvchilar yordamida aniqlang.", l_qty:"Soni, dona", vol:"Qadoq hajmi", vol2:"(Uzumdagidek butun litrgacha yuqoriga yaxlitlanadi)",
+ l_turn:"Ombordagi aylanma, kun (FBO uchun)", turn_h:"Bir dona sotilguncha o'rtacha necha kun turadi. 60 kungacha saqlash bepul.",
+ h_tax:"Soliq va to'lovlar", l_taxmode:"Soliq rejimi", tx_turn:"Aylanmadan soliq 4%", tx_custom:"O'z stavkam", tx_none:"Sotuvdan soliqsiz (qat'iy soliq / alohida hisoblayman)", l_tax:"Soliq stavkasi, sotish narxidan %", tax_h:"Stavkani buxgalteringiz bilan aniqlang: rejimingizga bog'liq (YaTT, MChJ, QQS to'lovchi).",
+ l_payout:"Pul yechish jadvali", po_2w:"2 haftada bir / oyda bir — 0%", po_w:"Haftada bir — 1%", po_d:"Har ish kuni — 1,5%", po_u:"Shoshilinch yechish — 2,5%",
+ h_adv:"Tariflar va boshqa xarajatlar (tahrirlanadi)", adv_h:"Standart qiymatlar Uzum sotuvchi qo'llanmasidan olingan (01.06.2026 dan tariflar). Uzum tariflarni o'zgartirsa, shu yerda tuzating.",
+ l_l1:"Logistika: birinchi litr, so'm", l_lx:"Har bir qo'shimcha litr, so'm", l_lmax:"Logistika maksimumi, so'm", l_logon:"Tanlangan sxema uchun Uzum logistika yig'imi", yes:"Olinadi", no:"Olinmaydi",
+ l_srate:"Saqlash, litr uchun kuniga so'm", l_scap:"Saqlash maksimumi, tovar uchun kuniga so'm", l_acc:"Omborda qabul qilish, dona uchun so'm", check:"aniqlang", acc_h:"Qabul qilish uchun alohida tarif qo'llanmada topilmadi. Qabuldagi tafovut uchun jarima — dona uchun 2 500 so'm.",
+ l_ret:"Qaytarish va brak, sotish narxidan %", ret_h:"Qaytarishga xizmat ko'rsatish komissiya va logistikaga kiradi, qaytarilganda logistika qaytariladi. Bu yerga kutilgan yo'qotishlaringizni yozing.",
+ l_own:"O'z yetkazish / qadoqlash, so'm", l_ads:"Reklama va boshqalar, dona uchun so'm", reset:"«Changyutgich» misolini qaytarish",
+ k_profit:"1 dona uchun sof foyda", k_margin:"Marja", k_be:"Zararsizlik narxi",
+ src_h:"Tarif manbalari (30.11.2026 da tekshirildi)", src0a:"Uzum rasmiy kalkulyatori", src0:"(seller.uzum.uz qo'llanmasidagi havola), «Savdo komissiyasi» varag'i: har bir toifa uchun FBO / FBS / DBS komissiyasi chegirmalar bilan. 30.11.2026 da yuklangan.", src1:"logistika 01.06.2026 dan (1-litr 5 250 so'm + har keyingi litr 250 so'm, maksimum 50 000), yechish to'lovi 0 / 1 / 1,5 / 2,5%.", src2:"FBO saqlash 01.06.2026 dan: 0–60 kun bepul; keyin litr uchun kuniga 12 / 18 / 24 so'm (maks. 5 000), maxsus toifalar uchun 12 / 14 / 18 (maks. 3 000).", src3:"Logistika quti hajmi bo'yicha hisoblanadi — jo'natishdan oldin o'lchamlarni ruletka bilan tekshiring."
+}};
+const RU_UI={};document.querySelectorAll("[data-t]").forEach(e=>RU_UI[e.dataset.t]=e.textContent);
+let lang="ru";
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const fmt=n=>Math.round(n).toLocaleString("ru-RU").replace(/[  ,]/g," ");
+const pct=n=>(isFinite(n)?(Math.round(n*10)/10).toLocaleString("ru-RU"):"—")+"%";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9ʻ'ўқғҳ ]+/gi," ").trim();
+
+/* ---------- category data ---------- */
+let CATS=[],BYID=new Map(),cur=null,commManual=false;
+function loadCats(d){
+  CATS=d.rows.map(([id,p,rate,disc,sp])=>{const path=p.map(i=>d.names[i]);
+    const r=Array.isArray(rate)?rate:[rate,rate,rate];
+    return {id,path,leaf:path[path.length-1],rates:r,disc,sp:!!sp,nleaf:norm(path[path.length-1]),npath:norm(path.join(" "))}});
+  CATS.forEach(c=>BYID.set(c.id,c));
+  selectCat(BYID.get(12894)||CATS[0]);
+}
+function schemeIdx(){return {FBO:0,FBS:1,DBS:2}[scheme()]}
+function stem(w){return w.length>5?w.slice(0,w.length-2):w.length>4?w.slice(0,-1):w}
+function searchCats(q,limit=30){
+  const nq=norm(q);if(!nq)return[];
+  const toks=nq.split(/\s+/).filter(Boolean).map(stem);
+  const out=[];
+  for(const c of CATS){let s=0,ok=true;
+    for(const t of toks){if(c.nleaf.includes(t))s+=4;else if(c.npath.includes(t))s+=1;else{ok=false;break}}
+    if(!ok)continue;
+    if(c.nleaf===nq)s+=20;else if(c.nleaf.startsWith(nq))s+=6;
+    s-=c.path.length*.2;out.push([s,c])}
+  out.sort((a,b)=>b[0]-a[0]);return out.slice(0,limit).map(x=>x[1]);
+}
+const rateTxt=r=>r==null?"—":(r+"%").replace(".",",");
+function renderResults(list){
+  const box=$("results");
+  if(!list.length){box.innerHTML=`<div class="small" style="padding:10px">${esc(T[lang].nores)}</div>`}
+  else box.innerHTML=list.map((c,i)=>`<button type="button" role="option" data-id="${c.id}" class="${i===0?"act":""}"><span>${esc(c.leaf)} <span class="r">${esc(rateTxt(c.rates[schemeIdx()]))}</span></span><span class="p">${esc(c.path.slice(0,-1).join(" › "))}</span></button>`).join("");
+  box.hidden=false;$("catq").setAttribute("aria-expanded","true");
+}
+function closeResults(){$("results").hidden=true;$("catq").setAttribute("aria-expanded","false")}
+function selectCat(c){if(!c)return;cur=c;commManual=false;closeResults();$("catq").value="";renderChosen();applyComm();autoStorage();calc()}
+function renderChosen(){
+  const t=T[lang];if(!cur){$("chosen").innerHTML=`<span class="small">${esc(t.c_pick)}</span>`;return}
+  $("chosen").innerHTML=`<b>${esc(cur.leaf)}</b><span class="path">${esc(cur.path.join(" › "))}</span><span class="small">${esc(t.c_rates(...cur.rates.map(rateTxt)))}</span>`;
+}
+function applyComm(){
+  const t=T[lang];if(!cur){$("comm").value="";describeComm();return}
+  if(!commManual){const r=cur.rates[schemeIdx()];$("comm").value=r==null?"":r}
+  describeComm();
+}
+function describeComm(){
+  const t=T[lang],fl=$("commFlag"),note=$("commNote");
+  if(!cur){fl.textContent="";note.textContent=t.c_pick;return}
+  const r=cur.rates[schemeIdx()];
+  if(commManual){fl.textContent=t.c_manual;fl.className="flag";note.textContent=t.c_note(scheme(),cur.disc)+" → "+rateTxt(r)}
+  else if(r==null){fl.textContent=t.c_na;fl.className="flag";note.textContent=t.c_noscheme(scheme())}
+  else{fl.textContent=t.c_tbl;fl.className="flag ok";note.textContent=t.c_note(scheme(),cur.disc)}
+}
+
+/* ---------- calculation ---------- */
+function scheme(){return document.querySelector("input[name=scheme]:checked").value}
+let boxes=[{l:400,w:300,h:300}];
+const boxVol=b=>(+b.l||0)*(+b.w||0)*(+b.h||0)/1e6;
+function vol(){const l=boxes.reduce((s,b)=>s+boxVol(b),0);return l>0?Math.ceil(l-1e-9):0}
+function renderBoxes(){
+  const t=T[lang],u=UI[lang]||{},lab=k=>(lang==="uz"&&UI.uz[k])||RU_UI[k]||k;
+  $("boxes").innerHTML=boxes.map((b,i)=>`<div class="boxrow">${boxes.length>1?`<span class="bt">${esc(t.box)} ${i+1}</span>`:""}
+    <label class="f"><span>${esc(t.bl)}</span><input type="number" min="0" inputmode="numeric" id="b${i}l" data-i="${i}" data-k="l" value="${+b.l||""}"></label>
+    <label class="f"><span>${esc(t.bw)}</span><input type="number" min="0" inputmode="numeric" id="b${i}w" data-i="${i}" data-k="w" value="${+b.w||""}"></label>
+    <label class="f"><span>${esc(t.bh)}</span><input type="number" min="0" inputmode="numeric" id="b${i}h" data-i="${i}" data-k="h" value="${+b.h||""}"></label>
+    ${boxes.length>1?`<button type="button" class="del" data-del="${i}" aria-label="${esc(t.delbox)} ${i+1}">×</button>`:""}</div>`).join("");
+  $("kitHint").hidden=boxes.length<2;
+}
+function storageGroup(d){return d<=60?0:d<=180?1:d<=360?2:3}
+function autoStorage(){const sp=cur?cur.sp:false,g=storageGroup(num("turn"));
+  $("srate").value=(sp?[0,12,14,18]:[0,12,18,24])[g];$("scap").value=sp?3000:5000;
+  const t=T[lang];$("srateNote").textContent=t.srateN(sp?t.spT:t.stdT,[t.free,"61–180","181–360","361+"][g]);}
+function costs(P){
+  const sc=scheme(),L=vol(),cp=num("comm"),comm=P*cp/100,logOn=$("logon").value==="1";
+  const log=logOn?(L>0?Math.min(num("lmax"),num("l1")+Math.max(0,L-1)*num("lx")):num("lmax")):0;
+  const days=num("turn"),rate=sc==="FBO"&&days>60?num("srate"):0;
+  const stor=sc==="FBO"?Math.min(rate*L,num("scap"))*days:0,acc=sc==="FBO"?num("acc"):0;
+  const payP=num("payout"),pay=Math.max(0,P-comm-log)*payP/100,ret=P*num("ret")/100,own=num("own"),ads=num("ads");
+  const taxP=num("tax"),tax=P*taxP/100;
+  return {sc,L,cp,comm,logOn,log,rate,days,stor,acc,payP,pay,ret,own,ads,taxP,tax,total:comm+log+stor+acc+pay+ret+own+ads+tax};
+}
+function calc(){
+  const t=T[lang],P=num("sell"),B=num("buy"),c=costs(P);
+  $("volOut").textContent=(boxes.length>1?boxes.map(b=>(Math.round(boxVol(b)*10)/10).toLocaleString("ru-RU")).join(" + ")+" → ":"")+c.L+" "+t.l;
+  $("pName").textContent=$("name").value||"—";
+  $("pMeta").textContent=(cur?cur.leaf+" · ":"")+c.sc;
+  const R=[["",t.r_sell,"",P],["minus",t.r_buy,"",-B],["minus",t.r_comm,t.d_comm(c.cp),-c.comm],
+    ["minus",t.r_log,c.logOn?t.d_log(c.L):t.d_lognot,-c.log],["minus",t.r_stor,c.sc==="FBO"?t.d_stor(c.rate,c.days):t.d_storno,-c.stor]];
+  if(c.sc==="FBO")R.push(["minus",t.r_acc,"",-c.acc]);
+  R.push(["minus",t.r_pay,t.d_pay(c.payP),-c.pay],["minus",t.r_ret,t.d_ret(num("ret")),-c.ret]);
+  if(c.own)R.push(["minus",t.r_own,"",-c.own]);
+  if(c.ads)R.push(["minus",t.r_ads,"",-c.ads]);
+  R.push(["minus",t.r_tax,t.d_tax(c.taxP),-c.tax],["sum",t.r_total,"",-(c.total+B)]);
+  $("rows").innerHTML=R.map(([cl,a,d,v])=>`<tr class="${cl}"><td>${esc(a)}${d?`<span class="d">${esc(d)}</span>`:""}</td><td class="n">${v<0?"−":""}${fmt(Math.abs(v))} ${t.sum}</td></tr>`).join("");
+  const profit=P-B-c.total;
+  $("kProfit").textContent=(profit<0?"−":"")+fmt(Math.abs(profit))+" "+t.sum;$("kProfit").className=profit>=0?"pos":"neg";
+  $("kMargin").textContent=P>0?pct(profit/P*100):"—";$("kRoi").textContent=B>0?pct(profit/B*100):"—";
+  const top=Math.max(B*20,1e6);let lo=0,hi=top;for(let i=0;i<60;i++){const m=(lo+hi)/2;(m-B-costs(m).total>=0)?hi=m:lo=m}
+  $("kBe").textContent=hi>=top-1?"—":fmt(Math.ceil(hi/100)*100)+" "+t.sum;
+  const q=Math.max(1,Math.floor(num("qty")));
+  $("batch").hidden=q<2;
+  if(q>1){$("batchH").textContent=t.b_h(q);
+    const BR=[["",t.b_rev,P*q],["minus",t.b_buy,-B*q],["minus",t.b_ded,-c.total*q],["sum"+(profit<0?" neg":""),t.b_profit,profit*q]];
+    $("batchRows").innerHTML=BR.map(([cl,a,v])=>`<tr class="${cl}"><td>${esc(a)}</td><td class="n">${v<0?"−":""}${fmt(Math.abs(v))} ${t.sum}</td></tr>`).join("");}
+  const w=[];if($("comm").value==="")w.push(t.w_comm);if(profit<0&&P>0)w.push(t.w_loss);
+  $("warn").hidden=!w.length;$("warn").textContent=w.join(" ");
+}
+function schemeChanged(){const s=scheme();$("schemeHint").textContent=T[lang]["h"+s];$("turn").disabled=s!=="FBO";applyComm();calc()}
+
+/* ---------- photo → Claude ---------- */
+let sample=null,imgCaps=null,files=[],ctl=null;
+function setStatus(msg,err){$("aiStatus").textContent=msg||"";$("aiStatus").className="status"+(err?" err":"")}
+function showFiles(list){
+  files=[...list].filter(f=>f.type.startsWith("image/")).slice(0,imgCaps?imgCaps.maxCount:3);
+  $("thumbs").innerHTML="";files.forEach(f=>{const im=new Image();im.src=URL.createObjectURL(f);im.alt="";$("thumbs").append(im)});
+  $("aiBtn").disabled=!files.length||!sample||!imgCaps;
+}
+async function runAI(){
+  const t=T[lang];if(!sample||!files.length)return;
+  ctl=new AbortController();$("aiBtn").disabled=true;$("aiStop").hidden=false;setStatus(t.ai_think);$("aiOut").hidden=true;
+  const prompt=`Ты помогаешь продавцу на маркетплейсе Uzum Market (Узбекистан) посчитать комиссию и логистику.
+На фото — товар, его коробка или этикетка${$("name").value?` (продавец называет его: "${$("name").value.slice(0,80)}")`:""}.
+1) Определи, что это за товар (коротко по-русски, с типом и, если видно, брендом/моделью).
+2) Определи габариты товара В УПАКОВКЕ, в миллиметрах. Если товар — комплект, который продаётся как одна позиция, но едет в нескольких коробках, дай размеры каждой коробки отдельно. Если размеры или вес напечатаны на коробке/этикетке — возьми их оттуда и укажи source="label". Иначе оцени по типичной упаковке такого товара и укажи source="estimate".
+3) Дай 3–5 вариантов названия конечной категории, как они называются в каталоге Uzum Market на русском, во множественном числе, от самого точного к более общему (например: "Роботы-пылесосы", "Пылесосы", "Техника для дома").
+Ответь ТОЛЬКО JSON-объектом:
+{"product":"...","boxes":[{"length_mm":0,"width_mm":0,"height_mm":0}],"weight_kg":0,"source":"label|estimate","categories":["..."],"note":"одно короткое предложение о том, как определены размеры"}`;
+  try{
+    const r=await sample.json(prompt,{images:files,signal:ctl.signal});
+    applyAI(r);setStatus(t.ai_done);
+  }catch(e){if(e&&e.code==="cancelled"){setStatus("")}
+    else{const m=t.ai_err[e&&e.code]||t.ai_err._;setStatus(m,true);if(e&&["not_granted","sampling_disabled","images_unavailable","capability_disabled"].includes(e.code))$("photoCard").querySelector(".drop").style.pointerEvents="none"}}
+  finally{$("aiStop").hidden=true;$("aiBtn").disabled=!files.length;ctl=null}
+}
+function applyAI(r){
+  const t=T[lang];if(!r||typeof r!=="object")throw{code:"invalid_json"};
+  const n=k=>{const v=Number(r[k]);return isFinite(v)&&v>0?Math.round(v):null};
+  if(r.product)$("name").value=String(r.product).slice(0,120);
+  const pos=v=>{v=Number(v);return isFinite(v)&&v>0?Math.round(v):0};
+  let bx=(Array.isArray(r.boxes)?r.boxes:[r]).slice(0,10).map(b=>({l:pos(b&&b.length_mm),w:pos(b&&b.width_mm),h:pos(b&&b.height_mm)})).filter(b=>b.l&&b.w&&b.h);
+  if(bx.length){boxes=bx;renderBoxes()}
+  // categories: exact leaf match first, then search
+  const guesses=Array.isArray(r.categories)?r.categories.map(String).slice(0,6):[];
+  const found=[];const seen=new Set();
+  for(const g of guesses){const ng=norm(g);
+    const exact=CATS.filter(c=>c.nleaf===ng);
+    for(const c of (exact.length?exact:searchCats(g,3)))if(!seen.has(c.id)){seen.add(c.id);found.push(c)}}
+  if(found.length)selectCat(found[0]);else calc();
+  const out=$("aiOut");out.hidden=false;
+  const label=r.source==="label";
+  out.innerHTML=`<div><b>${esc(t.ai_prod)}:</b> ${esc(r.product||"—")}</div>`+
+    (bx.length?`<div><b>${esc(t.ai_dims)}:</b> ${bx.map(b=>`${b.l} × ${b.w} × ${b.h}`).join("; ")} мм <span class="flag${label?" ok":""}">${esc(label?t.ai_from_label:t.ai_est)}</span></div>`:"")+
+    (n("weight_kg")||Number(r.weight_kg)>0?`<div><b>${esc(t.ai_weight)}:</b> ${esc(Number(r.weight_kg))} кг</div>`:"")+
+    (r.note?`<div class="small">${esc(String(r.note).slice(0,300))}</div>`:"")+
+    (found.length?`<div><b>${esc(t.ai_cat)}:</b> ${esc(found[0].path.join(" › "))}</div>`:"")+
+    (found.length>1?`<div class="small">${esc(t.ai_alt)}</div><div class="chips">${found.slice(1,7).map(c=>`<button type="button" data-id="${c.id}">${esc(c.leaf)} · ${esc(rateTxt(c.rates[schemeIdx()]))}</button>`).join("")}</div>`:"");
+  autoStorage();calc();
+}
+async function initAI(){
+  const t=T[lang];
+  try{sample=window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){sample=null}
+  if(!sample){setStatus(t.ai_na);return}
+  try{const lim=await sample.limits();imgCaps=lim&&lim.images||null}catch(e){imgCaps=null}
+  if(!imgCaps){setStatus(t.ai_noimg);return}
+  $("photo").accept=imgCaps.mediaTypes.join(",");setStatus("");showFiles(files);
+}
+
+/* ---------- language & events ---------- */
+function setLang(l){lang=l;$("lang-ru").setAttribute("aria-pressed",l==="ru");$("lang-uz").setAttribute("aria-pressed",l==="uz");
+  document.documentElement.lang=l;document.querySelectorAll("[data-t]").forEach(e=>{const k=e.dataset.t;e.textContent=l==="uz"&&UI.uz[k]?UI.uz[k]:RU_UI[k]});
+  renderBoxes();if(CATS.length)renderChosen();describeComm();autoStorage();schemeChanged();try{localStorage.setItem("uzcalc-lang",l)}catch(e){}}
+function resetEx(){$("name").value="Пылесос";$("buy").value=800000;$("sell").value=1200000;$("sFBO").checked=true;
+  boxes=[{l:400,w:300,h:300}];renderBoxes();$("qty").value=1;$("turn").value=30;$("taxmode").value="4";$("tax").value=4;$("payout").value="0";
+  $("l1").value=5250;$("lx").value=250;$("lmax").value=50000;$("logon").value="1";$("acc").value=0;$("ret").value=0;$("own").value=0;$("ads").value=0;
+  selectCat(BYID.get(12894));schemeChanged();}
+
+$("form").addEventListener("input",e=>{const id=e.target.id;
+  if(id==="catq"){renderResults(searchCats(e.target.value));return}
+  if(e.target.dataset.k){const b=boxes[+e.target.dataset.i];if(b)b[e.target.dataset.k]=+e.target.value||0;calc();return}
+  if(id==="photo")return;
+  if(id==="comm"){commManual=true;describeComm()}
+  if(id==="turn")autoStorage();
+  if(id==="taxmode"&&e.target.value!=="custom")$("tax").value=e.target.value;
+  if(id==="tax")$("taxmode").value=["4","0"].includes(e.target.value)?e.target.value:"custom";
+  if(e.target.name==="scheme"){$("logon").value="1";schemeChanged();return}
+  calc();});
+$("form").addEventListener("submit",e=>e.preventDefault());
+$("results").addEventListener("mousedown",e=>e.preventDefault());
+$("results").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)selectCat(BYID.get(+b.dataset.id))});
+$("aiOut").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)selectCat(BYID.get(+b.dataset.id))});
+$("catq").addEventListener("keydown",e=>{const box=$("results");if(box.hidden)return;
+  const bs=[...box.querySelectorAll("button")];let i=bs.findIndex(b=>b.classList.contains("act"));
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(bs[i])bs[i].classList.remove("act");i=(i+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;bs[i].classList.add("act");bs[i].scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){e.preventDefault();if(bs[i])selectCat(BYID.get(+bs[i].dataset.id))}
+  else if(e.key==="Escape")closeResults();});
+$("catq").addEventListener("blur",()=>setTimeout(closeResults,150));
+$("catq").addEventListener("focus",e=>{if(e.target.value)renderResults(searchCats(e.target.value))});
+$("photo").addEventListener("change",e=>showFiles(e.target.files));
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files)showFiles(e.dataTransfer.files)});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?e.clipboardData.files:[])];if(f.length)showFiles(f)});
+$("aiBtn").addEventListener("click",runAI);
+$("aiStop").addEventListener("click",()=>ctl&&ctl.abort());
+$("reset").addEventListener("click",resetEx);
+$("addBox").addEventListener("click",()=>{if(boxes.length>=10)return;boxes.push({l:0,w:0,h:0});renderBoxes();calc();const i=boxes.length-1;$("b"+i+"l").focus()});
+$("boxes").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;boxes.splice(+b.dataset.del,1);if(!boxes.length)boxes=[{l:0,w:0,h:0}];renderBoxes();calc()});
+$("lang-ru").addEventListener("click",()=>setLang("ru"));
+$("lang-uz").addEventListener("click",()=>setLang("uz"));
+
+let saved="ru";try{saved=localStorage.getItem("uzcalc-lang")||"ru"}catch(e){}
+setLang(saved);
+(async()=>{
+  try{
+    if(location.protocol==="file:"&&!window.UZUM_CATS)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="cats.js";s.onload=ok;s.onerror=no;document.head.append(s)});
+    const d=window.UZUM_CATS||await (await fetch("cats.json")).json();loadCats(d)}
+  catch(e){$("chosen").innerHTML=`<span class="small">${lang==="uz"?"Jadvalni yuklab bo'lmadi — komissiyani qo'lda kiriting.":"Не удалось загрузить таблицу комиссий — введите комиссию вручную."}</span>`;calc()}
+})();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
